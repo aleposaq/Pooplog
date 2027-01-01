@@ -11,6 +11,7 @@
   color-scheme: light dark;
   --tile: light-dark(#f6a9bb, #4a2231);
   --grout: light-dark(#fbc8d3, #5a2c3d);
+  --tile2: light-dark(#f193a9, #3d1b28);
   --ink: light-dark(#3a1d14, #fdeaee);
   --soft: light-dark(#74503f, #d9b3bd);
   --card: light-dark(#ffffff, #2b141c);
@@ -18,16 +19,136 @@
   --well: light-dark(#fbe6ec, #3c1c29);
   --teal: light-dark(#08696f, #6fd6d6);
   --on: light-dark(#fff, #0d2c2e);
+  /* the drawings: lit body, shade plane, highlight, deepest crease, contact shadow */
   --poo: light-dark(#8a5230, #b9784a);
-  --shade: light-dark(#6a3b20, #8a5230);
-  --shine: light-dark(#b9825a, #dca579);
+  --shade: light-dark(#633619, #7f4826);
+  --shine: light-dark(#c08a61, #e3b187);
+  --deep: light-dark(#4b2410, #5c3018);
+  --cast: light-dark(#3a1d1414, #0000003d);
   --line: light-dark(#f3d9e0, #4a2633);
   --red: light-dark(#b3261e, #ffb4ab);
   --c1: light-dark(#c2700a, #c9822a);
   --c2: light-dark(#00918a, #1fa39c);
-  --c3: light-dark(#8a5bd6, #a07be8);
+  --c3: light-dark(#956add, #a07be8);
+  /* the bathroom wall: glazed tiles, each with its shaded lower and right edge. Use as a background shorthand. */
+  --wall:
+    linear-gradient(var(--grout) 2px, transparent 2px 50px, var(--tile2) 50px) 50% 0/52px 52px,
+    linear-gradient(90deg, var(--grout) 2px, transparent 2px 50px, var(--tile2) 50px) 50% 0/52px 52px, var(--tile);
+  /* the shade plane under a raised surface: cards, and things you press */
+  --edge: light-dark(#f0d3db, #10060a);
+  --teal2: light-dark(#05474c, #3fa9a9);
   --f: Fredoka, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --body: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --sb: env(safe-area-inset-bottom, 0px);
+  --st: env(safe-area-inset-top, 0px);
+  /* Type. Sized in rem so it follows the text size chosen in iOS Settings, within limits the layouts can hold.
+     The comment is the size at the default setting. */
+  --t-xs: clamp(12px, 0.765rem, 16px); /* 13 */
+  --t-sm: clamp(12px, 0.824rem, 17px); /* 14 */
+  --t-sub: clamp(13px, 0.882rem, 19px); /* 15 */
+  --t-body: clamp(14px, 0.941rem, 21px); /* 16 */
+  --t-lg: clamp(15px, 1rem, 22px); /* 17 */
+  --t-h3: clamp(16px, 1.059rem, 23px); /* 18 */
+  --t-h2: clamp(18px, 1.176rem, 25px); /* 20 */
+  --t-h1: clamp(30px, 2rem, 40px); /* 34 */
+  /* Motion. Springs settle by themselves, so give them --d-spring; everything else is --d-fast or --d-base. */
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1); /* a little overshoot: things that move */
+  --bounce: cubic-bezier(0.3, 1.9, 0.5, 1); /* a lot: small rewards */
+  --glide: cubic-bezier(0.2, 0.9, 0.25, 1); /* none: sheets, big surfaces */
+  --out: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --in: cubic-bezier(0.5, 0, 0.9, 0.5);
+  --d-fast: 120ms;
+  --d-base: 240ms;
+  --d-spring: 520ms;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(
+      0,
+      0.054,
+      0.181,
+      0.338,
+      0.498,
+      0.644,
+      0.766,
+      0.862,
+      0.933,
+      0.982,
+      1.013,
+      1.03,
+      1.037,
+      1.038,
+      1.035,
+      1.029,
+      1.023,
+      1.017,
+      1.012,
+      1.007,
+      1.004,
+      1.002,
+      1
+    );
+    --bounce: linear(
+      0,
+      0.093,
+      0.313,
+      0.583,
+      0.838,
+      1.039,
+      1.169,
+      1.227,
+      1.228,
+      1.188,
+      1.128,
+      1.066,
+      1.012,
+      0.973,
+      0.952,
+      0.945,
+      0.951,
+      0.963,
+      0.978,
+      0.991,
+      1.002,
+      1.009,
+      1.012,
+      1.01,
+      1.004,
+      0.998,
+      1
+    );
+    --glide: linear(
+      0,
+      0.048,
+      0.153,
+      0.277,
+      0.402,
+      0.515,
+      0.613,
+      0.695,
+      0.762,
+      0.816,
+      0.859,
+      0.892,
+      0.918,
+      0.938,
+      0.954,
+      0.965,
+      0.974,
+      0.981,
+      1
+    );
+  }
+}
+html {
+  font-size: 17px;
+  background: var(--page);
+}
+/* iPhone and iPad only: take the reader's own text size as 1rem */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -44,14 +165,17 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font:
-    400 16px/1.4 -apple-system,
-    system-ui,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font: 400 var(--t-body) / 1.4 var(--body);
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
+  /* an app, not a page: no selection flash on a long press */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+input {
+  user-select: text;
+  -webkit-user-select: text;
 }
 h1,
 h2,
@@ -62,16 +186,18 @@ button,
   font-family: var(--f);
 }
 h1 {
-  font-size: 34px;
+  font-size: var(--t-h1);
   line-height: 1.1;
   margin: 0;
   font-weight: 700;
+  letter-spacing: -0.005em;
 }
 h2 {
-  font-size: 20px;
+  font-size: var(--t-h2);
   line-height: 1.2;
   margin: 0;
   font-weight: 600;
+  text-wrap: balance;
 }
 button,
 input {
@@ -101,13 +227,24 @@ h2:focus {
   padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(var(--sb) + 112px)
     max(16px, env(safe-area-inset-left, 0px));
 }
-.tab.go {
-  animation: tabin 0.25s both;
+/* A new tab arrives as its parts, one just behind the other. go() holds the class for 300 ms, so all of this fits in that. */
+.tab.go > :not(.hero),
+.tab.go > .hero > div {
+  animation: tabin 0.21s var(--out) both;
+}
+.tab.go > :nth-child(2) {
+  animation-delay: 0.03s;
+}
+.tab.go > :nth-child(3) {
+  animation-delay: 0.055s;
+}
+.tab.go > :nth-child(n + 4) {
+  animation-delay: 0.08s;
 }
 @keyframes tabin {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
 }
 .ttl {
@@ -123,13 +260,14 @@ h2:focus {
   border-radius: 24px;
   padding: 18px;
   margin-bottom: 14px;
+  box-shadow: 0 2px 0 var(--edge);
 }
 .cd > h2 {
   margin-bottom: 4px;
 }
 .sub {
   color: var(--soft);
-  font-size: 15px;
+  font-size: var(--t-sub);
   margin: 0;
 }
 .ic {
@@ -140,6 +278,7 @@ h2:focus {
   display: grid;
   place-items: center;
   flex: none;
+  box-shadow: 0 2px 0 light-dark(#3a1d1426, #0000004d);
 }
 .ic svg,
 .tb svg {
@@ -164,22 +303,24 @@ h2:focus {
   background: var(--card);
   border-radius: 20px;
   padding: 14px;
+  box-shadow: 0 2px 0 var(--edge);
 }
 .tile .num {
   display: block;
-  font-size: 28px;
+  font-size: clamp(26px, 1.647rem, 34px);
   line-height: 1.1;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .tile span {
-  font-size: 14px;
+  font-size: var(--t-sm);
   color: var(--soft);
   display: block;
   line-height: 1.25;
 }
 .tile em {
   font-style: normal;
-  font-size: 13px;
+  font-size: var(--t-xs);
   color: var(--ink);
   display: block;
   margin-top: 6px;
@@ -202,6 +343,23 @@ h2:focus {
   padding: 10px 0;
   border-radius: 0;
   font-weight: 400;
+  position: relative;
+  isolation: isolate;
+}
+/* Rows light up across the card instead of shrinking */
+.rw::before {
+  content: "";
+  position: absolute;
+  inset: 2px -10px;
+  border-radius: 14px;
+  background: var(--well);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.rw:active::before {
+  opacity: 1;
+  transition-duration: 0s;
 }
 .rw svg {
   width: 50px;
@@ -210,15 +368,12 @@ h2:focus {
 .rw b {
   display: block;
   font-weight: 500;
-  font-size: 17px;
+  font-size: var(--t-lg);
   line-height: 1.25;
 }
 .rw small {
   display: block;
-  font:
-    14px/1.35 -apple-system,
-    system-ui,
-    sans-serif;
+  font: var(--t-sm) / 1.35 var(--body);
   color: var(--soft);
   overflow-wrap: anywhere;
 }
@@ -237,9 +392,9 @@ h2:focus {
   margin-right: 4px;
 }
 .dh {
-  font: 600 15px var(--f);
+  font: 600 var(--t-sub) var(--f);
   color: var(--soft);
-  margin: 18px 4px 8px;
+  margin: 20px 4px 8px;
   display: flex;
   justify-content: space-between;
 }
@@ -248,10 +403,14 @@ h2:focus {
   color: var(--on);
   width: 100%;
   font-weight: 600;
-  font-size: 18px;
+  font-size: var(--t-h3);
   min-height: 54px;
   border-radius: 18px;
   padding: 0 18px;
+  box-shadow: inset 0 -3px 0 var(--teal2);
+}
+.cta:active:not(:disabled) {
+  box-shadow: none;
 }
 .cta:disabled {
   opacity: 0.5;
@@ -259,7 +418,7 @@ h2:focus {
 .lk {
   color: var(--teal);
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--t-body);
   padding: 0 10px;
 }
 .none {
@@ -267,21 +426,25 @@ h2:focus {
   padding: 14px 8px 4px;
 }
 .none svg {
-  width: 120px;
+  width: 132px;
 }
 .none p {
-  margin: 4px 0 16px;
+  margin: 8px auto 18px;
+  max-width: 34ch;
   color: var(--soft);
+  text-wrap: balance;
 }
 .tb {
+  --bar: light-dark(#fff, #2b141c);
   position: fixed;
   inset: auto 0 0;
   z-index: 3;
-  background: light-dark(#fffffff2, #2b141cf2);
+  background: color-mix(in srgb, var(--bar) 94%, transparent);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-top: 1px solid var(--line);
-  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(var(--sb) + 4px) max(8px, env(safe-area-inset-left, 0px));
+  padding: 5px max(8px, env(safe-area-inset-right, 0px)) max(5px, calc(var(--sb) - 5px))
+    max(8px, env(safe-area-inset-left, 0px));
 }
 .tb div {
   max-width: 560px;
@@ -295,18 +458,46 @@ h2:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   font-size: 13px;
   font-weight: 500;
   color: var(--soft);
   min-height: 50px;
 }
+.tb svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.9;
+  overflow: visible;
+}
+/* Each icon is an outline and a solid. Choosing the tab springs the solid up over the outline. */
+.tb .s {
+  fill: currentColor;
+  transform-origin: 12px 12px;
+  transform: scale(0.4);
+  opacity: 0;
+  transition:
+    transform var(--d-fast),
+    opacity var(--d-fast);
+}
+.tb .s .x {
+  stroke: var(--bar);
+  fill: none;
+}
+.tb .s .d {
+  stroke: none;
+  fill: var(--bar);
+}
 .tb [aria-current="page"] {
   color: var(--teal);
   font-weight: 600;
 }
-.tb [aria-current="page"] svg {
-  fill: color-mix(in srgb, var(--teal) 20%, transparent);
+.tb [aria-current="page"] .s {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform var(--d-spring) var(--bounce),
+    opacity 80ms;
 }
 #plus {
   width: 60px;
@@ -315,35 +506,97 @@ h2:focus {
   border-radius: 50%;
   background: var(--teal);
   color: var(--on);
-  margin: -24px auto 0;
+  margin: -22px auto 0;
   box-shadow:
-    0 0 0 5px var(--page),
-    0 8px 18px #0003;
+    inset 0 -4px 0 var(--teal2),
+    0 0 0 5px var(--bar),
+    0 6px 14px light-dark(#3a1d1433, #0008);
 }
 #plus svg {
   width: 30px;
   height: 30px;
-  stroke-width: 2.6;
+  stroke-width: 2.8;
+  margin-bottom: 2px;
+  transition: transform var(--d-spring) var(--spring);
 }
+#plus:active {
+  box-shadow:
+    inset 0 0 0 var(--teal2),
+    0 0 0 5px var(--bar),
+    0 2px 5px light-dark(#3a1d1433, #0008);
+}
+#plus:active svg {
+  transform: rotate(90deg);
+  transition-duration: var(--d-base);
+}
+/* Segments: one thumb that slides. Each .seg needs its buttons as direct children, up to five. */
 .seg {
+  --n: 1;
+  --i: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  background: var(--well);
-  border-radius: 14px;
+  background: light-dark(#f7dde4, #3c1c29);
+  border-radius: 15px;
   padding: 3px;
   margin-bottom: 14px;
+  position: relative;
+}
+.seg:has(> :nth-child(2):last-child) {
+  --n: 2;
+}
+.seg:has(> :nth-child(3):last-child) {
+  --n: 3;
+}
+.seg:has(> :nth-child(4):last-child) {
+  --n: 4;
+}
+.seg:has(> :nth-child(5):last-child) {
+  --n: 5;
+}
+.seg:has(> :nth-child(2)[aria-pressed="true"]) {
+  --i: 1;
+}
+.seg:has(> :nth-child(3)[aria-pressed="true"]) {
+  --i: 2;
+}
+.seg:has(> :nth-child(4)[aria-pressed="true"]) {
+  --i: 3;
+}
+.seg:has(> :nth-child(5)[aria-pressed="true"]) {
+  --i: 4;
+}
+.seg::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: 12px;
+  background: light-dark(#fff, #6b3549);
+  box-shadow: 0 2px 0 light-dark(#edccd6, #2a121b);
+  transform: translateX(calc(100% * var(--i)));
+  transition: transform var(--d-spring) var(--spring);
+}
+.seg:not(:has(> [aria-pressed="true"]))::before {
+  opacity: 0;
 }
 .seg button {
-  border-radius: 11px;
-  font-size: 15px;
+  position: relative;
+  border-radius: 12px;
+  font-size: clamp(13px, 0.882rem, 17px);
   font-weight: 500;
   padding: 0 4px;
 }
 .seg [aria-pressed="true"] {
-  background: light-dark(#fff, #6b3549);
   font-weight: 600;
-  box-shadow: 0 1px 4px #0002;
+}
+@supports not selector(:has(*)) {
+  .seg::before {
+    content: none;
+  }
+  .seg [aria-pressed="true"] {
+    background: light-dark(#fff, #6b3549);
+  }
 }
 .chips {
   display: flex;
@@ -353,23 +606,33 @@ h2:focus {
 .chips button {
   background: var(--well);
   border: 2px solid transparent;
+  border-radius: 22px;
   padding: 0 14px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 500;
 }
 .chips [aria-pressed="true"] {
   border-color: var(--teal);
+  background: color-mix(in srgb, var(--teal) 10%, var(--card));
   font-weight: 600;
 }
+/* Presses: down at once, up on a spring. Big things give less. */
 button {
   transition:
-    transform 0.15s,
+    transform var(--d-spring) var(--spring),
     background-color 0.2s,
     border-color 0.2s;
   touch-action: manipulation;
 }
 button:active:not(:disabled) {
   transform: scale(0.94);
+  transition-duration: 60ms;
+}
+.cta:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+}
+.rw:active:not(:disabled) {
+  transform: none;
 }
 li.in {
   animation: lin 0.45s both;
@@ -377,12 +640,18 @@ li.in {
 li.out {
   animation: lout 0.22s both;
 }
-@keyframes squish {
-  40% {
-    transform: scale(1.08, 0.9);
+@keyframes jelly {
+  14% {
+    transform: scale(1.14, 0.8);
   }
-  70% {
-    transform: scale(0.96, 1.05);
+  32% {
+    transform: scale(0.9, 1.14) rotate(-3deg);
+  }
+  52% {
+    transform: scale(1.06, 0.94) rotate(2deg);
+  }
+  74% {
+    transform: scale(0.98, 1.03);
   }
 }
 @keyframes wob {
@@ -394,8 +663,19 @@ li.out {
   }
 }
 @keyframes hop {
-  to {
-    transform: translateY(-6px);
+  0%,
+  100% {
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  42% {
+    transform: translateY(-10px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  78% {
+    transform: none;
+  }
+  88% {
+    transform: translateY(-2px);
   }
 }
 @keyframes drip {
@@ -418,72 +698,19 @@ li.out {
   }
 }
 @keyframes pop {
-  40% {
-    transform: scale(1.3);
+  25% {
+    transform: scale(1.24, 1.16);
+  }
+  50% {
+    transform: scale(0.95, 0.97);
+  }
+  75% {
+    transform: scale(1.03);
   }
 }
 @keyframes fade {
   from {
     opacity: 0;
-  }
-}
-@keyframes up {
-  from {
-    transform: translateY(60vh);
-  }
-}
-@keyframes plop {
-  from {
-    transform: translateY(-190px) rotate(-25deg);
-  }
-  85% {
-    opacity: 1;
-  }
-  to {
-    transform: translateY(8px) rotate(12deg) scale(0.7);
-    opacity: 0;
-  }
-}
-@keyframes splash {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: translate(var(--x), var(--y));
-  }
-}
-@keyframes ring {
-  from {
-    opacity: 0.9;
-    transform: scale(0.2);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1);
-  }
-}
-@keyframes lev {
-  50% {
-    transform: translateY(5px);
-  }
-}
-@keyframes swirl {
-  20% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: scale(1, 0.32) rotate(720deg) scale(0.15);
-  }
-  from {
-    transform: scale(1, 0.32);
-  }
-}
-@keyframes fall {
-  to {
-    transform: translate(var(--x), 110vh) rotate(var(--r));
   }
 }
 @keyframes fromr {
@@ -522,9 +749,10 @@ li.out {
   }
 }
 .note {
-  font-size: 14px;
+  font-size: var(--t-sm);
   color: var(--soft);
   margin: 4px 4px 0;
+  text-wrap: pretty;
 }
 .note a {
   color: var(--teal);
@@ -544,12 +772,14 @@ li.out {
   padding: 0 max(18px, env(safe-area-inset-right, 0px)) calc(var(--sb) + 18px) max(18px, env(safe-area-inset-left, 0px));
   overflow: auto;
   overscroll-behavior: contain;
+  /* carries the sheet below the screen edge, for when it is pulled or springs up past its rest */
+  box-shadow: 0 120px 0 var(--card);
 }
 .sheet[open] {
-  animation: sup 0.38s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation: sup 0.46s var(--glide) both;
 }
 .sheet.bye {
-  animation: sdn 0.2s ease-in both;
+  animation: sdn 0.2s var(--in) both;
 }
 @keyframes sup {
   from {
@@ -562,7 +792,7 @@ li.out {
   }
 }
 .sheet::backdrop {
-  background: #1a0b1180;
+  background: light-dark(#2b121080, #0009);
   animation: fade 0.3s both;
 }
 .sheet.bye::backdrop {
@@ -581,10 +811,10 @@ li.out {
 .grab::before {
   content: "";
   display: block;
-  width: 40px;
+  width: 38px;
   height: 5px;
   border-radius: 5px;
-  background: var(--line);
+  background: light-dark(#a97e8b, #9a6f7d);
   margin: 0 auto 4px;
 }
 .grab div {
@@ -593,12 +823,12 @@ li.out {
   align-items: center;
 }
 .grab h2 {
-  font-size: 24px;
+  font-size: clamp(22px, 1.412rem, 29px);
 }
 .sheet h3 {
-  font-size: 17px;
+  font-size: var(--t-lg);
   font-weight: 600;
-  margin: 18px 0 8px;
+  margin: 20px 0 8px;
 }
 .sheet h3 small {
   font-weight: 400;
@@ -607,27 +837,41 @@ li.out {
 }
 #toast {
   position: fixed;
-  left: 50%;
-  bottom: calc(var(--sb) + 104px);
-  transform: translateX(-50%);
+  inset: auto 16px calc(max(var(--sb), 10px) + 82px);
+  margin: auto;
   z-index: 4;
   background: light-dark(#3a1d14, #fdeaee);
   color: light-dark(#fff, #3a1d14);
-  border-radius: 18px;
-  padding: 6px 18px;
+  border-radius: 24px;
+  padding: 6px 20px;
   min-height: 48px;
   display: flex;
   align-items: center;
-  font: 500 16px/1.25 var(--f);
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  box-shadow: 0 8px 24px #0004;
-  animation: rise 0.3s both;
+  font: 500 var(--t-body) / 1.25 var(--f);
+  width: fit-content;
+  box-shadow: 0 8px 24px light-dark(#3a1d1440, #0006);
+  animation: toastin var(--d-spring) var(--spring) both;
+}
+#toast.bye {
+  animation: toastout 0.18s var(--in) both;
 }
 #toast button {
   color: light-dark(#8fe6e6, #08696f);
   font-weight: 600;
-  padding: 0 0 0 16px;
+  margin: 0 -12px 0 6px;
+  padding: 0 12px;
+}
+@keyframes toastin {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.92);
+  }
+}
+@keyframes toastout {
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
 }
 @media (max-width: 350px) {
   .big .num {
@@ -638,6 +882,9 @@ li.out {
   }
   .tile {
     padding: 12px 10px;
+  }
+  .tb button {
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
