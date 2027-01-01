@@ -84,7 +84,7 @@ function drawStats(td, N) {
     );
   const a = analyse(30),
     s = streakNow(),
-    w = Math.min(30, a.days);
+    w = a.days >= 29 ? 30 : a.days; // averages cover finished days, so a full window holds 29
   setHTML(
     $('tstats'),
     `<div class="tiles">${[
