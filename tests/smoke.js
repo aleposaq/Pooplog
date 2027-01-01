@@ -39,7 +39,7 @@ if (require.main === module) (async () => {
   const T = s => p.$eval(s, e => e.innerText.replace(/\s+/g, ' ').trim()), go = async t => { await p.click(`[data-t=${t}]`); await p.waitForTimeout(450); };
   const shot = (n, full) => p.screenshot({ path: path.join(out, n + '.png'), fullPage: !!full });
   await p.goto(U); await p.waitForTimeout(500); await shot('today-empty');
-  await p.click('#plus'); await p.waitForTimeout(500); await p.click('#save'); ok('needs a consistency', await T('#err'), /Pick a consistency/);
+  await p.click('#plus'); await p.waitForTimeout(400); await p.click('#qmore'); await p.waitForTimeout(600); await p.click('#save'); ok('needs a consistency', await T('#err'), /Pick a consistency/);
   await p.click('#k4'); await p.click('[data-f=easy]'); await p.fill('#nt', 'Coffee <b>x</b>'); await p.waitForTimeout(300); await shot('log-sheet'); await p.click('#save');
   await p.waitForTimeout(4500); ok('logged', await T('#today'), '1'); ok('note is text', await T('#tlist'), /Coffee <b>x<\/b>/); ok('first of the year', await T('#tw'), /First one of 2027/);
   await p.click('#tlist [data-id]'); await p.waitForTimeout(500); await p.click('#k2'); await p.click('#save'); await p.waitForTimeout(600); ok('edited', await T('#tlist'), /Lumpy/);

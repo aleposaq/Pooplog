@@ -1,10 +1,18 @@
+/* keeps its place when hidden, so the page does not shift between months */
+#jump {
+  margin-right: -6px;
+}
+#jump[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
 .cn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin: -6px -6px 6px;
 }
-.cn button {
+.cn > button {
   width: 44px;
   display: grid;
   place-items: center;
@@ -21,13 +29,47 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+#month {
+  font-size: 20px;
+  font-weight: 600;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#month::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid var(--teal);
+  border-width: 0 2.6px 2.6px 0;
+  border-radius: 1px;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.25s;
+}
+#month[aria-expanded='true']::after {
+  transform: translateY(2px) rotate(225deg);
+}
+/* pages slide edge to edge of the card */
+#cal {
+  position: relative;
+  margin: 0 -18px;
+  overflow: clip;
+  touch-action: pan-y;
+}
 .cal {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
+  padding: 0 18px 4px;
   text-align: center;
+  will-change: transform;
 }
-.cal i {
+.cal.off {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.cal > i {
   font-style: normal;
   font-size: 13px;
   color: var(--soft);
@@ -42,12 +84,29 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   font-size: 13px;
   line-height: 1.1;
 }
 .day b {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
+  line-height: 1;
+}
+.day span {
+  height: 5px;
+  line-height: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.5px;
+  font-weight: 600;
+}
+.day u {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 .l1 {
   background: color-mix(in srgb, var(--poo) 28%, var(--well));
@@ -68,21 +127,115 @@ button.day {
   width: 100%;
 }
 button.day:disabled {
-  opacity: 0.45;
+  background: none;
+  color: var(--soft);
+  opacity: 0.55;
   cursor: default;
 }
 .day.sel {
   box-shadow: 0 0 0 3px var(--ink);
 }
-.cal.fwd .day {
-  animation: fromr 0.3s both;
-}
-.cal.rev .day {
-  animation: froml 0.3s both;
-}
 .day.hit {
-  animation: pop 0.5s;
+  animation: squish 0.4s;
 }
-.day.sel {
-  box-shadow: 0 0 0 3px var(--ink);
+.yr {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 3px;
+}
+.mon {
+  aspect-ratio: 1.25;
+  gap: 6px;
+}
+.mon span {
+  font-size: 15px;
+  height: 14px;
+  line-height: 14px;
+  font-weight: 500;
+}
+#cal.in > .cal {
+  animation: fromin 0.25s;
+}
+#cal.out > .cal {
+  animation: fromout 0.25s;
+}
+@keyframes fromin {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes fromout {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+#msum {
+  text-align: center;
+  font-size: 14px;
+  margin: 8px 0 -6px;
+}
+#msum:empty {
+  display: none;
+}
+#hlist.turn {
+  animation: fade 0.25s;
+}
+/* under a see-through status bar, nothing passes behind the clock */
+#t-hist::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--page);
+  z-index: 2;
+}
+/* each day's heading stays while its entries pass */
+#hlist .dh {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 1;
+  margin: 0 -16px;
+  padding: 9px 20px 7px;
+  background: var(--page);
+  align-items: center;
+}
+#hlist .dh .lk {
+  min-height: 44px;
+  margin: -12px -8px -12px 0;
+  font-size: 15px;
+}
+#hlist .cd {
+  margin-bottom: 6px;
+  padding-block: 4px;
+}
+#hlist .none {
+  margin-top: 14px;
+  padding: 14px 18px;
+}
+#hlist .ents .sub {
+  padding: 12px 0;
+}
+.addday {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  color: var(--teal);
+  font-size: 16px;
+  font-weight: 600;
+}
+.addday svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+#hlist .rows:not(:empty) ~ .addday {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
 }
