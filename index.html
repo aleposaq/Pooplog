@@ -59,6 +59,33 @@ dialog :focus-visible{outline-color:#fff}
 .hb{display:grid;grid-template-columns:104px minmax(0,1fr) 28px;gap:8px;align-items:center;font-weight:500;margin-top:8px}.hb i{display:block;height:18px;border-radius:9px;background:#2b1210;min-width:4px}.hb span:last-child{text-align:right}
 .sum{background:#fff;border-radius:28px;padding:22px}.sum dl{margin:0}.sum dl div{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #f0cdd6;padding:9px 0}.sum dd{margin:0;font-weight:600;text-align:right}
 .foot{display:flex;justify-content:space-between;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px)}.foot button{color:#fff;font-weight:600;padding:0 18px}
+button{transition:transform .15s,background-color .2s,border-color .2s;touch-action:manipulation}button:active:not(:disabled){transform:scale(.94)}
+.kind svg{overflow:visible}.kind[aria-pressed=true]{animation:squish .4s}
+.kind[aria-pressed=true] svg>g,.kind[aria-pressed=true] svg>path{transform-box:view-box;transform-origin:50% 85%;animation:wob 1.6s ease-in-out infinite}
+#k1[aria-pressed=true] svg circle{animation:hop .8s ease-in-out infinite alternate}#k1[aria-pressed=true] svg circle:nth-child(even){animation-delay:-.4s}
+#k7[aria-pressed=true] svg g ellipse{animation:drip 1.1s ease-in infinite}#k7[aria-pressed=true] svg g ellipse:last-child{animation-delay:-.5s}
+#pick{animation:rise .3s both}#total.pop{animation:pop .5s}#total{transform-origin:100% 80%}
+#flush{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:light-dark(#f6a9bbf2,#4a2231f2);animation:fade .2s both}
+#flush.bye{animation:fade .25s reverse both}#flush>svg{width:min(66vw,290px);overflow:visible;animation:up .35s cubic-bezier(.2,1.4,.5,1) both}
+#flush .drop{animation:plop .55s .3s cubic-bezier(.5,0,.9,.6) both}#flush .spl circle{opacity:0;animation:splash .5s .8s ease-out both}#flush .ring{transform-box:fill-box;transform-origin:center;opacity:0;animation:ring .6s .82s ease-out both}
+#flush .lev{animation:lev .4s 1.05s both}#flush .swirl{opacity:0;transform-box:fill-box;transform-origin:center;animation:swirl .9s 1.1s ease-in both}
+.conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6}.conf i{position:absolute;top:-40px;width:22px;height:24px;background:#fff;border:1px solid #f0cdd6;border-bottom:2px dashed #e39ab0;border-radius:3px;animation:fall 2.4s ease-in both}
+button.day{border:0;padding:0;width:100%}button.day:disabled{opacity:.45;cursor:default}.day.sel{box-shadow:0 0 0 3px var(--ink)}
+.cal.fwd .day{animation:fromr .3s both}.cal.rev .day{animation:froml .3s both}.day.hit{animation:pop .5s}
+.hh{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px}
+li.in{animation:lin .45s both}li.out{animation:lout .22s both}
+.sl:not(.live)>div>*{opacity:0}.sl.live>div>*{animation:rise .5s both}.sl.live>div>:nth-child(2){animation-delay:.12s}.sl.live>div>:nth-child(3){animation-delay:.24s}.sl.live>div>:nth-child(n+4){animation-delay:.36s}
+.sl.live .cols i{transform-origin:50% 100%;animation:gy .6s .4s cubic-bezier(.2,1.3,.5,1) both}.sl.live .hb i{transform-origin:0 50%;animation:gx .6s .45s ease-out both}
+.sl.live .pic svg>g,.sl.live .pic svg>path{transform-box:view-box;transform-origin:50% 85%;animation:wob 1.6s .6s ease-in-out infinite}
+@keyframes squish{40%{transform:scale(1.08,.9)}70%{transform:scale(.96,1.05)}}@keyframes wob{25%{transform:rotate(-4deg) scale(1.03,.97)}75%{transform:rotate(4deg) scale(.98,1.03)}}
+@keyframes hop{to{transform:translateY(-6px)}}@keyframes drip{from{transform:translateY(-8px);opacity:0}40%{opacity:1}to{transform:translateY(16px);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}@keyframes pop{40%{transform:scale(1.3)}}@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(60vh)}}
+@keyframes plop{from{transform:translateY(-190px) rotate(-25deg)}85%{opacity:1}to{transform:translateY(8px) rotate(12deg) scale(.7);opacity:0}}
+@keyframes splash{from{opacity:1;transform:none}to{opacity:0;transform:translate(var(--x),var(--y))}}@keyframes ring{from{opacity:.9;transform:scale(.2)}to{opacity:0;transform:scale(1)}}
+@keyframes lev{50%{transform:translateY(5px)}}@keyframes swirl{20%{opacity:1}to{opacity:0;transform:scale(1,.32) rotate(720deg) scale(.15)}from{transform:scale(1,.32)}}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}@keyframes fromr{from{opacity:0;transform:translateX(28px)}}@keyframes froml{from{opacity:0;transform:translateX(-28px)}}
+@keyframes lin{from{opacity:0;transform:translateX(-24px);background:var(--well)}}@keyframes lout{to{opacity:0;transform:translateX(60px)}}@keyframes gy{from{transform:scaleY(0)}}@keyframes gx{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="band top"><div class="in">
 <div class="head"><h1>Poop log</h1><div class="count"><b id="total">0</b><span id="yr"></span></div></div>
@@ -73,7 +100,7 @@ dialog :focus-visible{outline-color:#fff}
 <div class="facts"><div><b id="today">0</b><span>today</span></div><div><b id="avg">–</b><span>a day, on average</span></div><div><b id="usual">–</b><span>most common</span></div></div>
 <h2>Your Wrapped</h2><div class="wraps"><button id="wweek" data-w="week"><b>Week</b><span></span></button><button id="wmonth" data-w="month"><b>Month</b><span></span></button><button id="wyear" data-w="year"><b>Year</b><span></span></button></div>
 <div class="two"><section><div class="nav"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div><div class="cal" id="cal"></div></section>
-<section><h2>History</h2><ul id="list"></ul><p class="empty" id="empty"></p></section></div>
+<section><div class="hh"><h2 id="hist">History</h2><button class="txt" id="all" hidden>Show month</button></div><button class="txt" id="addday" style="padding-left:0" hidden>Log one for this day</button><ul id="list"></ul><p class="empty" id="empty"></p></section></div>
 <section style="padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)"><h2>Backup</h2><p class="empty">Entries are saved only on this phone. Save a copy now and then, and restore it here if you change phones.</p><button class="txt" id="exp" style="padding-left:0">Save a backup</button><button class="txt" id="imp">Restore a backup</button><input id="file" type="file" accept=".json,application/json" hidden><p id="bmsg" role="status"></p></section>
 </div></div>
 <dialog id="wrap" aria-labelledby="wname"><div class="bar"><div class="dots" id="dots"></div><div class="row"><button id="wprev" aria-label="Earlier Wrapped">‹</button><b id="wname"></b><button id="wnext" aria-label="Later Wrapped">›</button><button id="close">Close</button></div></div><div id="deck" tabindex="0" aria-label="Wrapped cards"></div><div class="foot"><button id="sback">Back</button><button id="sgo">Next</button></div></dialog>
@@ -95,6 +122,15 @@ const extra=[
  '<path d="M18 32q5-9 10-4" fill="none" stroke="var(--shine)" stroke-width="3.5" stroke-linecap="round"/>','','<path d="M20 34q6 4 12 0M44 30q6 4 11 0" fill="none" stroke="var(--shade)" stroke-width="3" stroke-linecap="round"/>',
  '<path d="M22 37q12-4 24-1" fill="none" stroke="var(--shine)" stroke-width="3" stroke-linecap="round"/>'];
 const icon=i=>`<svg viewBox="0 0 80 56" aria-hidden="true"><ellipse cx="40" cy="48" rx="32" ry="4" fill="var(--line)"/><g fill="var(--poo)" ${i==1||i==0||i==4?'stroke="var(--shade)" stroke-width="2"':''}>${shape[i]}</g>${extra[i]}</svg>`;
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches, wait=ms=>new Promise(f=>setTimeout(f,ms));
+let hold=false,sel='',fresh='',shown=-1,skip=null;
+function once(el,c,ms=600){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)}
+function count(el,to){if(calm()||!to){el.textContent=to;return}const a=performance.now(),run=t=>{const p=Math.min(1,Math.max(0,(t-a)/700));el.textContent=Math.round(to*(1-(1-p)**3));if(p<1&&el.isConnected)requestAnimationFrame(run)};requestAnimationFrame(run)}
+function confetti(box){if(calm())return;const d=document.createElement('div');d.className='conf';d.innerHTML=Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;--x:${Math.random()*120-60}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.7}s"></i>`).join('');box.append(d);setTimeout(()=>d.remove(),3300)}
+async function flush(k){if(calm())return;const d=document.createElement('div');d.id='flush';d.setAttribute('aria-hidden','true');
+ d.innerHTML=`<svg viewBox="0 0 200 240"><path d="M62 150q4 44 14 62-10 6-10 18h68q0-12-10-18 10-18 14-62z" fill="#f3e6ea"/><path d="M108 150h30q-4 44-14 62 10 6 10 18h-20z" fill="#dcc3cb"/><rect x="44" y="20" width="112" height="84" rx="14" fill="#fff"/><path d="M132 20h10q14 0 14 14v56q0 14-14 14h-10z" fill="#ead7dd"/><rect x="38" y="12" width="124" height="18" rx="9" fill="#fff"/><rect class="lev" x="84" y="4" width="32" height="10" rx="5" fill="#08696f"/><ellipse cx="100" cy="134" rx="74" ry="36" fill="#fff"/><path d="M26 134a74 36 0 0 0 148 0v8a74 40 0 0 1-148 0z" fill="#dcc3cb"/><ellipse cx="100" cy="132" rx="54" ry="23" fill="#e3ced5"/><ellipse cx="100" cy="137" rx="46" ry="17" fill="#7fd8cf"/><ellipse class="ring" cx="100" cy="137" rx="42" ry="15" fill="none" stroke="#fff" stroke-width="4"/><path class="swirl" d="M100 97a40 40 0 1 1-40 40a30 30 0 1 1 30 30a20 20 0 1 1 20-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><g class="drop"><svg x="60" y="106" width="80" height="56">${icon(k-1).replace(/^<svg[^>]*>|<\/svg>$/g,'').replace(/<ellipse cx="40" cy="48"[^>]*>/,'')}</svg></g><g class="spl" fill="#7fd8cf">${[[-50,-60],[-26,-84],[4,-94],[32,-80],[54,-56]].map(([x,y],i)=>`<circle cx="${80+i*10}" cy="130" r="${i%2?5:7}" style="--x:${x}px;--y:${y}px"/>`).join('')}</g></svg>`;
+ document.body.append(d);await Promise.race([wait(1950),new Promise(f=>d.onclick=f)]);d.classList.add('bye');setTimeout(()=>d.remove(),240)}
+const YAY=['Logged. Nicely done.','Logged. Another one for the books.','Logged. Mission accomplished.','Logged. Lighter already.'],BIG=[1,10,25,50,75,100,150,200,250,300,365,400,500,750,1000];
 const S={kind:0,other:false,edit:null}; let rows=[],col=null,gone=null,busy=false;
 const day=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`, clock=d=>p2(d.getHours())+':'+p2(d.getMinutes());
 const D=(d,t)=>{const[a,b,x]=d.split('-').map(Number),[h,m]=(t||'12:00').split(':').map(Number);return new Date(a,b-1,x,h,m)};
@@ -117,14 +153,23 @@ $('form').onsubmit=async ev=>{ev.preventDefault();if(!col||busy)return;
  if(!d||!t)return say('Add a date and a time.');
  if(D(d,t)>n)return say('That time hasn’t happened yet.');
  busy=true;form();
- try{const was=S.edit;await(was?col.doc(was):col.doc()).set({d,t,k:S.kind});view=new Date(D(d).getFullYear(),D(d).getMonth(),1);busy=false;reset();draw();say(was?'Changes saved.':'Logged.')}
- catch(x){busy=false;form();fail(x)}};
+ try{const was=S.edit,k=S.kind,ref=was?col.doc(was):col.doc();hold=!was;await ref.set({d,t,k});view=new Date(D(d).getFullYear(),D(d).getMonth(),1);sel='';
+  if(!was){scrollTo({top:0,behavior:calm()?'auto':'smooth'});await flush(k)}
+  hold=false;busy=false;fresh=ref.id||'';reset();draw();fresh='';
+  const y=String(n.getFullYear()),c=rows.filter(r=>r.d.startsWith(y)).length,big=!was&&d.startsWith(y)&&BIG.includes(c);
+  if(big)confetti(document.body);say(was?'Changes saved.':big?(c===1?`First one of ${y}. And so it begins.`:`That\u2019s number ${c} of ${y}!`):YAY[c%YAY.length])}
+ catch(x){hold=false;draw();busy=false;form();fail(x)}};
 function fail(){say('That didn\u2019t save. This phone\u2019s storage may be full or turned off.')}
 $('list').onclick=async ev=>{const b=ev.target.closest('button');if(!b||!col)return;const r=rows.find(x=>x.id===b.dataset.id);if(!r)return;
  if(b.dataset.a==='edit'){S.edit=r.id;S.kind=r.k;S.other=true;$('date').value=r.d;$('time').value=r.t;say('');form();$('form').scrollIntoView({block:'center'});const q=document.createElement('button');q.type='button';q.className='txt';q.textContent='Cancel edit';q.onclick=()=>{reset();say('')};$('msg').append(q)}
- else try{gone=r;await col.doc(r.id).delete();if(S.edit===r.id)reset();say('Deleted.',async()=>{try{await col.doc(gone.id).set({d:gone.d,t:gone.t,k:gone.k});say('Restored.')}catch(x){fail(x)}});$('form').scrollIntoView({block:'end'})}catch(x){fail(x)}};
-$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);draw()};
-$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);draw()};
+ else try{gone=r;if(!calm()){b.closest('li').classList.add('out');await wait(210)}await col.doc(r.id).delete();if(S.edit===r.id)reset();say('Deleted.',async()=>{try{await col.doc(gone.id).set({d:gone.d,t:gone.t,k:gone.k});say('Restored.')}catch(x){fail(x)}});$('form').scrollIntoView({block:'end'})}catch(x){fail(x)}};
+const turn=n=>{view=new Date(view.getFullYear(),view.getMonth()+n,1);sel='';draw();once($('cal'),n>0?'fwd':'rev',350)};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+let tx=0,ty=0;$('cal').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('cal').addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y))turn(x<0?1:-1)},{passive:true});
+$('cal').onclick=e=>{const b=e.target.closest('button.day');if(!b)return;const d=b.dataset.d;sel=sel===d?'':d;draw();const x=$('cal').querySelector(`[data-d="${d}"]`);x.focus({preventScroll:true});once(x,'hit')};
+$('all').onclick=()=>{sel='';draw()};
+$('addday').onclick=()=>{const n=new Date();S.edit=null;S.other=true;$('date').value=sel;$('time').value=sel===day(n)?clock(n):'12:00';form();say('Pick a consistency and check the time.');$('form').scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'})};
 const W={type:'week',at:new Date()}, wrap=$('wrap'), deck=$('deck');
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n), fmt=(d,o)=>d.toLocaleDateString(undefined,o), many=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 function range(type,d){const y=d.getFullYear(),m=d.getMonth();
@@ -147,46 +192,48 @@ function openWrap(){
  const{type}=W,s=stats(type,W.at),[a,b]=s.g,o={month:'short',day:'numeric'};
  $('wname').textContent=type==='week'?fmt(a,o)+' – '+fmt(add(b,-1),o):type==='month'?fmt(a,{month:'long',year:'numeric'}):String(a.getFullYear());
  $('wnext').disabled=s.open;$('wprev').disabled=!rows.some(r=>r.d<day(a));
- const sl=(c,h)=>`<section class="sl" style="background:${c}"><div>${h}</div></section>`;let H;
+ const sl=(c,h)=>`<section class="sl" style="background:${c}"><div>${h}</div></section>`;let H;W.n=s.n;
  if(!s.n)H=sl('#f6a9bb',`<h3>Nothing to wrap yet</h3><p>Log a poop in this ${type} and its Wrapped will appear here.</p>`);
  else{
   const k=lead(s.kinds),q=lead(s.part),m=lead(s.bars.map(x=>x[1])),mx=Math.max(...s.bars.map(x=>x[1]));
   const bd=s.best.length===1?fmt(D(s.best[0]),{weekday:'long',month:'short',day:'numeric'}):many(s.best.length,'day')+' tied';
   const kn=k.map(i=>K[i]).join(' and '),qn=q.length===1?PN[q[0]]:'All-hours pro';
   const gap=s.n-s.prev,cmp=!s.prev?'':`The ${type} before had ${s.prev}${s.open?'.':gap?`, so that’s ${Math.abs(gap)} ${gap>0?'more':'fewer'}.`:', so it’s dead even.'}`;
-  H=sl('#f6a9bb',`<p>${s.open?`So far this ${type}, you logged`:`That ${type}, you logged`}</p><div class="huge">${s.n}</div><h3>${s.n===1?'poop':'poops'}</h3><p>${cmp}</p>`)
+  H=sl('#f6a9bb',`<p>${s.open?`So far this ${type}, you logged`:`That ${type}, you logged`}</p><div class="huge" data-n="${s.n}">${s.n}</div><h3>${s.n===1?'poop':'poops'}</h3><p>${cmp}</p>`)
   +sl('#ffc93d',`<p>Your biggest day</p><h3>${bd}</h3><p>${many(s.top,'poop')}${s.best.length>1?' each':' in one day'}. Here’s the ${type} by ${type==='year'?'month':'day of the week'}.</p><div class="cols">${s.bars.map(([l,v],i)=>`<div class="${m.includes(i)?'hi':''}">${v||''}<i style="height:${v/mx*75}%"></i>${l}</div>`).join('')}</div>`)
   +sl('#7fd8cf',`<p>${k.length>1?'Your signature styles, tied':'Your signature style'}</p><h3>${kn}</h3>${k.length===1?`<div class="pic">${icon(k[0])}</div>`:''}${rowsOf(K,s.kinds)}`)
   +sl('#c9b1ff',`<p>Your poop personality</p><h3>${qn}</h3><p>${q.length===1?`Most happened in the ${P[q[0]].toLowerCase()}, ${PT[q[0]]}.`:'No single time of day wins.'}</p>${rowsOf(P,s.part)}`)
-  +sl('#ff9f6b',`<p>Longest streak</p><div class="huge">${s.streak}</div><h3>${s.streak===1?'day':'days in a row'}</h3><p>You logged on ${s.ds.length} of ${many(s.days,'day')}${s.open?' so far':''}.</p>`)
+  +sl('#ff9f6b',`<p>Longest streak</p><div class="huge" data-n="${s.streak}">${s.streak}</div><h3>${s.streak===1?'day':'days in a row'}</h3><p>You logged on ${s.ds.length} of ${many(s.days,'day')}${s.open?' so far':''}.</p>`)
   +sl('#f6a9bb',`<div class="sum"><p>${type==='week'?'Weekly':type==='month'?'Monthly':'Yearly'} Wrapped</p><h3>${many(s.n,'poop')}</h3><dl>${[['Biggest day',bd],['Style',kn],['Personality',qn],['Best streak',many(s.streak,'day')],['Days logged',`${s.ds.length} of ${s.days}`]].map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')}</dl></div>`)}
  deck.innerHTML=H;$('dots').innerHTML='<i></i>'.repeat(deck.children.length);
  if(!wrap.open){wrap.showModal();document.documentElement.classList.add('lock')}
  deck.scrollLeft=0;spot()}
 const pos=()=>Math.round(deck.scrollLeft/(deck.clientWidth||1));
-function spot(){const i=pos();[...$('dots').children].forEach((x,j)=>x.classList.toggle('on',j<=i));$('sback').disabled=i===0;$('sgo').textContent=i>=deck.children.length-1?'Done':'Next'}
+function spot(){const i=pos();[...$('dots').children].forEach((x,j)=>x.classList.toggle('on',j<=i));const c=deck.children[i];if(c&&!c.classList.contains('live')){c.classList.add('live');const h=c.querySelector('[data-n]');if(h)count(h,+h.dataset.n);if(W.n&&i===deck.children.length-1)confetti(wrap)}$('sback').disabled=i===0;$('sgo').textContent=i>=deck.children.length-1?'Done':'Next'}
 function move(n){deck.scrollTo({left:(pos()+n)*deck.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-deck.onscroll=spot;$('sback').onclick=()=>move(-1);$('sgo').onclick=()=>pos()>=deck.children.length-1?wrap.close():move(1);
+deck.onscroll=spot;deck.onclick=e=>{if(e.clientX<deck.clientWidth*.3)move(-1);else if(pos()<deck.children.length-1)move(1)};$('sback').onclick=()=>move(-1);$('sgo').onclick=()=>pos()>=deck.children.length-1?wrap.close():move(1);
 wrap.onkeydown=ev=>{if(ev.key==='ArrowRight'){ev.preventDefault();move(1)}if(ev.key==='ArrowLeft'){ev.preventDefault();move(-1)}};
 $('close').onclick=()=>wrap.close();wrap.onclose=()=>document.documentElement.classList.remove('lock');
 $('wprev').onclick=()=>{W.at=add(range(W.type,W.at)[0],-1);openWrap()};$('wnext').onclick=()=>{W.at=range(W.type,W.at)[1];openWrap()};
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{W.type=b.dataset.w;W.at=new Date();openWrap()});
 function draw(){
+ if(hold)return;
  document.querySelectorAll('[data-w]').forEach(b=>b.lastChild.textContent=within(range(b.dataset.w,new Date())).length+' this '+b.dataset.w);
  const n=new Date(),td=day(n),y=String(n.getFullYear()),yr=rows.filter(r=>r.d.startsWith(y));
- $('total').textContent=yr.length;$('yr').textContent='in '+y;
+ if(yr.length!==shown){if(shown<0||!col)count($('total'),yr.length);else{$('total').textContent=yr.length;once($('total'),'pop')}if(col)shown=yr.length}$('yr').textContent='in '+y;
  $('today').textContent=rows.filter(r=>r.d===td).length;
  if(yr.length){const f=yr.map(r=>r.d).sort()[0],days=Math.round((D(td)-D(f))/864e5)+1;$('avg').textContent=(yr.length/days).toFixed(1);
   const q=K.map((_,i)=>yr.filter(r=>r.k===i+1).length);$('usual').textContent=K[q.indexOf(Math.max(...q))]}else $('avg').textContent=$('usual').textContent='–';
  const Y=view.getFullYear(),M=view.getMonth(),pre=`${Y}-${p2(M+1)}`;
  $('month').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
- const mine=rows.filter(r=>r.d.startsWith(pre)).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
+ const mine=rows.filter(r=>r.d.startsWith(pre)),list=mine.filter(r=>!sel||r.d===sel).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
  let h=['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('')+'<span></span>'.repeat(view.getDay());
- for(let i=1,z=new Date(Y,M+1,0).getDate();i<=z;i++){const d=`${pre}-${p2(i)}`,q=mine.filter(r=>r.d===d).length;h+=`<div class="day${q?' has':''}${d===td?' now':''}" aria-label="${i}: ${q} logged">${q?`<b>${q}</b>`:''}<span>${i}</span></div>`}
+ for(let i=1,z=new Date(Y,M+1,0).getDate();i<=z;i++){const d=`${pre}-${p2(i)}`,q=mine.filter(r=>r.d===d).length;h+=`<button class="day${q?' has':''}${d===td?' now':''}${d===sel?' sel':''}" data-d="${d}" aria-pressed="${d===sel}" ${d>td?'disabled':''} aria-label="${i}: ${q} logged">${q?`<b>${q}</b>`:''}<span>${i}</span></button>`}
+ $('hist').textContent=sel?D(sel).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}):'History';$('all').hidden=$('addday').hidden=!sel;
  $('cal').innerHTML=h;
- $('list').replaceChildren(...mine.map(r=>{const li=document.createElement('li'),w=D(r.d,r.t);li.innerHTML=icon(r.k-1)+`<div>${K[r.k-1]}<small></small></div><button class="txt" data-a="edit">Edit</button><button class="txt" data-a="del">Delete</button>`;
+ $('list').replaceChildren(...list.map(r=>{const li=document.createElement('li'),w=D(r.d,r.t);if(r.id===fresh)li.className='in';li.innerHTML=icon(r.k-1)+`<div>${K[r.k-1]}<small></small></div><button class="txt" data-a="edit">Edit</button><button class="txt" data-a="del">Delete</button>`;
   li.querySelector('small').textContent=w.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+', '+w.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});li.querySelectorAll('button').forEach(b=>b.dataset.id=r.id);return li}));
- $('empty').textContent=mine.length?'':col?'Nothing logged this month.':'';
+ $('empty').textContent=list.length?'':col?`Nothing logged this ${sel?'day':'month'}.`:'';
 }
 function off(t){$('save').disabled=true;$('save').textContent='Log unavailable';say(t)}
 const KEY='poop-log-v1';
