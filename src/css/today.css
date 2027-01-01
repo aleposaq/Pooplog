@@ -1,0 +1,89 @@
+.hero {
+  margin: calc(-1 * env(safe-area-inset-top, 0px)) calc(50% - 50vw) 14px;
+  padding: env(safe-area-inset-top, 0px) 0 20px;
+  border-radius: 0 0 32px 32px;
+  background:
+    linear-gradient(var(--grout) 2px, transparent 2px) 50% 0/52px 52px,
+    linear-gradient(90deg, var(--grout) 2px, transparent 2px) 50% 0/52px 52px,
+    var(--tile);
+}
+.hero > div {
+  max-width: 600px;
+  margin: auto;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+}
+.hero .sub {
+  color: var(--ink);
+  font-weight: 500;
+}
+.big {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 2px 0 18px;
+}
+.big .num {
+  font-size: 92px;
+  line-height: 0.85;
+  font-weight: 700;
+}
+.big p {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  font-family: var(--f);
+  line-height: 1.2;
+}
+.big .sub {
+  font-size: 15px;
+  font-family: inherit;
+  margin-top: 4px;
+}
+#today.pop {
+  animation: pop 0.5s;
+}
+.wk {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--card);
+  border-radius: 22px;
+  padding: 8px 6px;
+}
+.wk button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--soft);
+  padding: 4px 0;
+}
+.wk i {
+  font-style: normal;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--well);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.wk .has i {
+  background: var(--poo);
+  color: light-dark(#fff, #241008);
+}
+.wk .now {
+  color: var(--ink);
+  font-weight: 600;
+}
+.wk .now i {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--teal);
+}
+.wk button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

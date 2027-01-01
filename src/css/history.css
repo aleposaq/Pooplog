@@ -1,0 +1,88 @@
+.cn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.cn button {
+  width: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--teal);
+}
+.cn button:disabled {
+  opacity: 0.3;
+}
+.cn svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+}
+.cal i {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--soft);
+  padding-bottom: 2px;
+}
+.day {
+  aspect-ratio: 1;
+  min-height: 0;
+  border-radius: 13px;
+  background: var(--well);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1.1;
+}
+.day b {
+  font-size: 18px;
+  font-weight: 600;
+}
+.l1 {
+  background: color-mix(in srgb, var(--poo) 28%, var(--well));
+}
+.l2 {
+  background: color-mix(in srgb, var(--poo) 58%, var(--well));
+}
+.l3 {
+  background: var(--poo);
+  color: light-dark(#fff, #241008);
+}
+.day.now {
+  box-shadow: 0 0 0 2px var(--teal);
+}
+button.day {
+  border: 0;
+  padding: 0;
+  width: 100%;
+}
+button.day:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.day.sel {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.cal.fwd .day {
+  animation: fromr 0.3s both;
+}
+.cal.rev .day {
+  animation: froml 0.3s both;
+}
+.day.hit {
+  animation: pop 0.5s;
+}
+.day.sel {
+  box-shadow: 0 0 0 3px var(--ink);
+}

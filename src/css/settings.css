@@ -1,0 +1,30 @@
+.set {
+  background: var(--well);
+  border-radius: 18px;
+  padding: 2px 14px;
+}
+.set button {
+  width: 100%;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 500;
+  min-height: 52px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 0;
+}
+.set > * + * {
+  border-top: 1px solid light-dark(#edccd6, #57303e);
+}
+.sw::after {
+  content: '';
+  width: 50px;
+  height: 30px;
+  border-radius: 30px;
+  background: radial-gradient(circle at 15px 15px, #fff 12px, transparent 13px) light-dark(#a88791, #7a5260);
+  transition: 0.2s;
+}
+.sw[aria-checked='true']::after {
+  background: radial-gradient(circle at 35px 15px, #fff 12px, transparent 13px) light-dark(#08696f, #1f8f8f);
+}

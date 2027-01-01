@@ -1,0 +1,74 @@
+#pick {
+  animation: rise 0.3s both;
+}
+#total.pop {
+  animation: pop 0.5s;
+}
+#total {
+  transform-origin: 100% 80%;
+}
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.kind {
+  background: var(--well);
+  padding: 8px 2px;
+  border: 3px solid transparent;
+  font-size: 14px;
+  line-height: 1.15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.kind svg {
+  width: 100%;
+  max-width: 72px;
+}
+.kind[aria-pressed='true'] {
+  border-color: var(--teal);
+  font-weight: 600;
+}
+.pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+label {
+  font-size: 14px;
+  color: var(--soft);
+}
+input:not([type='file']) {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  font-size: 17px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 14px;
+  padding: 8px 12px;
+  background: var(--well);
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+input::placeholder {
+  color: var(--soft);
+}
+#err {
+  color: var(--red);
+  font-weight: 600;
+  min-height: 24px;
+  margin: 12px 0 6px;
+  text-align: center;
+  font-size: 15px;
+}
+.del {
+  color: var(--red);
+  width: 100%;
+  font-weight: 600;
+  margin-top: 6px;
+}
