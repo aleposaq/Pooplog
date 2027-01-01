@@ -1,12 +1,146 @@
-#pick {
-  animation: rise 0.3s both;
+/* sheets: core.js moves them, so the stylesheet only draws them */
+.sheet[open],
+.sheet.bye {
+  animation: none;
 }
-#total.pop {
-  animation: pop 0.5s;
+.sheet {
+  will-change: transform;
+  box-shadow: 0 80px 0 var(--card); /* what shows below when a sheet is pulled up past its end */
 }
-#total {
-  transform-origin: 100% 80%;
+.sheet.bye {
+  pointer-events: none;
 }
+.sheet::backdrop,
+.sheet.bye::backdrop {
+  animation: none;
+  transition: none;
+  opacity: var(--dim, 1);
+}
+html.lock {
+  overflow: hidden;
+}
+#toast.bye {
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: 0.2s;
+}
+#toast[popover] {
+  inset: auto auto calc(var(--sb) + 104px) 50%;
+  margin: 0;
+  border: 0;
+}
+/* quick log */
+#plus {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#quick {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  outline: 0;
+  touch-action: none;
+}
+.qs {
+  position: absolute;
+  inset: 0;
+  background: #1a0b1180;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.qc {
+  position: absolute;
+  bottom: calc(var(--py) + 46px);
+  left: 12px;
+  right: 12px;
+  max-width: 440px;
+  margin: auto;
+  padding: 16px 12px 12px;
+  border-radius: 28px;
+  background: var(--card);
+  opacity: 0;
+  transform: translateY(40px) scale(0.5);
+  transform-origin: 50% calc(100% + 46px);
+  transition:
+    transform 0.18s ease-in,
+    opacity 0.15s;
+}
+.qc::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  width: 26px;
+  height: 11px;
+  margin-left: -13px;
+  background: var(--card);
+  clip-path: polygon(0 0, 100% 0, 58% 82%, 50% 100%, 42% 82%);
+}
+.qc h2 {
+  text-align: center;
+}
+.qc .sub {
+  text-align: center;
+  margin: 2px 0 12px;
+}
+#qx {
+  position: absolute;
+  left: calc(var(--px) - 30px);
+  bottom: calc(var(--py) - 30px);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--teal);
+  color: var(--on);
+  transition: opacity 0.12s 0.1s;
+  opacity: 0;
+}
+#qx svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+#quick.on .qs,
+#quick.on .qc,
+#quick.on #qx {
+  opacity: 1;
+}
+#quick.on .qc {
+  transform: none;
+  transition:
+    transform 0.34s cubic-bezier(0.2, 1.25, 0.35, 1),
+    opacity 0.12s;
+}
+#quick.on #qx {
+  transition: none;
+}
+#quick.on #qx svg {
+  transform: rotate(45deg);
+}
+#quick:not(.on) {
+  pointer-events: none;
+}
+#quick .kind {
+  touch-action: none;
+  min-height: 82px;
+}
+#quick .kind.aim,
+#quick .kind:active {
+  border-color: var(--teal);
+  transform: scale(1.06);
+}
+#qmore {
+  background: none;
+  color: var(--teal);
+  font-weight: 600;
+}
+/* choices */
 .kinds {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -14,34 +148,104 @@
 }
 .kind {
   background: var(--well);
-  padding: 8px 2px;
+  padding: 6px 2px 8px;
   border: 3px solid transparent;
   font-size: 14px;
+  font-weight: 500;
   line-height: 1.15;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 2px;
 }
 .kind svg {
   width: 100%;
-  max-width: 72px;
+  max-width: 66px;
+}
+.kind span {
+  display: grid;
+  place-items: center;
+  flex: 1;
 }
 .kind[aria-pressed='true'] {
   border-color: var(--teal);
   font-weight: 600;
 }
+/* the form: header and save stay put, the middle scrolls */
+#log {
+  padding: 0;
+  overflow: clip;
+}
+#log[open] {
+  display: flex;
+}
+#form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#form .grab {
+  position: static;
+  flex: none;
+  margin: 0;
+  padding-bottom: 6px;
+}
+#form .grab,
+.lb,
+.lf {
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+.lb {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-top: 3px;
+  padding-bottom: 14px;
+}
+.lf {
+  flex: none;
+  padding-top: 10px;
+  padding-bottom: calc(var(--sb) + 14px);
+  border-top: 1px solid var(--line);
+}
+#log h3 {
+  margin: 16px 0 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+#when {
+  margin: 0;
+}
+#when button {
+  transition: none;
+}
 .pick {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.15fr 1fr;
   gap: 10px;
   margin-top: 10px;
+}
+#feel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#feel button {
+  padding: 0 4px;
 }
 label {
   font-size: 14px;
   color: var(--soft);
 }
-input:not([type='file']) {
+#log h3 label {
+  font: inherit;
+  color: inherit;
+}
+input:not([type='file']),
+textarea {
   display: block;
   width: 100%;
   min-height: 48px;
@@ -55,20 +259,125 @@ input:not([type='file']) {
   appearance: none;
   text-align: left;
 }
-input::placeholder {
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
+textarea {
+  font-family: inherit;
+  line-height: 1.35;
+  padding-block: 12px;
+  resize: none;
+  overflow: hidden;
+}
+input::placeholder,
+textarea::placeholder {
   color: var(--soft);
+  opacity: 1;
+}
+#log :is(input, textarea):focus-visible {
+  outline-offset: -3px;
 }
 #err {
   color: var(--red);
   font-weight: 600;
-  min-height: 24px;
-  margin: 12px 0 6px;
   text-align: center;
   font-size: 15px;
+}
+#err:not(:empty) {
+  margin-bottom: 8px;
+  animation: rise 0.25s both;
 }
 .del {
   color: var(--red);
   width: 100%;
   font-weight: 600;
-  margin-top: 6px;
+  margin-top: 10px;
+}
+/* entry rows: the row slides over the delete button */
+.ents {
+  overflow: clip;
+  padding-bottom: 4px;
+}
+.ents .rows li {
+  position: relative;
+  margin-inline: -18px;
+  overflow: clip;
+  border: 0;
+}
+.ents .rw {
+  position: relative;
+  padding: 11px 18px;
+  background: var(--card);
+  touch-action: pan-y;
+  transition: background-color 0.25s;
+  -webkit-touch-callout: none;
+}
+.ents li + li .rw::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 80px;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.ents .rw:active {
+  transform: none;
+  background: light-dark(#fdf1f4, #351a24);
+  transition: none;
+}
+.ents .sw .rw {
+  background: var(--card);
+}
+.ents .rw:focus-visible {
+  outline-offset: -3px;
+}
+.nb {
+  color: var(--ink) !important;
+}
+.rx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  border-radius: 0;
+  background: light-dark(#b3261e, #c4362c);
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+}
+.rx:active:not(:disabled) {
+  transform: none;
+}
+.rx span {
+  width: 88px;
+  display: grid;
+  place-items: center;
+}
+.ents li.in {
+  animation: rowin 0.5s cubic-bezier(0.2, 1, 0.3, 1) both;
+}
+.ents li.in .rw::after {
+  animation: fade 0.5s 0.4s both;
+}
+.ents li.in .rw > svg {
+  animation: squish 0.5s 0.3s both;
+}
+@keyframes rowin {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@media (max-width: 350px) {
+  .kind {
+    font-size: 13px;
+  }
+  .pick input:not([type='file']) {
+    font-size: 16px;
+    padding-inline: 8px;
+  }
 }

@@ -29,18 +29,34 @@
 }
 .big p {
   margin: 0;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 600;
   font-family: var(--f);
   line-height: 1.2;
 }
 .big .sub {
-  font-size: 15px;
+  font-size: 16px;
   font-family: inherit;
   margin-top: 4px;
 }
-#today.pop {
-  animation: pop 0.5s;
+#today {
+  transform-origin: 50% 90%;
+}
+#today.land {
+  animation: numland 0.6s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@keyframes numland {
+  from {
+    opacity: 0;
+    transform: translateY(-70%) scale(0.9, 1.1);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) scale(1.14, 0.8);
+  }
+  70% {
+    transform: scale(0.95, 1.07);
+  }
 }
 .wk {
   display: grid;
@@ -53,10 +69,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-size: 13px;
   color: var(--soft);
-  padding: 4px 0;
+  padding: 4px 0 6px;
 }
 .wk i {
   font-style: normal;
@@ -74,6 +90,14 @@
   background: var(--poo);
   color: light-dark(#fff, #241008);
 }
+/* a day in the log's lifetime with nothing in it, as against one before it began */
+.wk .zero i::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: light-dark(#c9929f, #7d5361);
+}
 .wk .now {
   color: var(--ink);
   font-weight: 600;
@@ -83,7 +107,53 @@
     0 0 0 2px var(--card),
     0 0 0 4px var(--teal);
 }
-.wk button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.wk .land i {
+  animation: squish 0.6s 0.15s both;
+}
+#cards > .cd,
+#tease > .cd {
+  margin-bottom: 14px;
+}
+.ents .none {
+  padding-bottom: 14px;
+}
+.ghost {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font:
+    15px/1.35 -apple-system,
+    system-ui,
+    sans-serif;
+  color: var(--soft);
+  padding: 8px 0 10px;
+}
+.ghost i {
+  width: 56px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 2px dashed light-dark(#e3b6c2, #6b3f4e);
+  border-radius: 14px;
+}
+.ghost svg {
+  width: 38px;
+  opacity: 0.35;
+}
+.dots5 {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dots5 i {
+  flex: 1;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--well);
+}
+.dots5 .on {
+  background: var(--poo);
 }

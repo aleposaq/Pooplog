@@ -1,6 +1,10 @@
+<div id="quick" role="dialog" aria-labelledby="qt" aria-describedby="qp" tabindex="-1" hidden><div class="qs"></div>
+<div class="qc"><h2 id="qt">How was it?</h2><p class="sub" id="qp"></p><div class="kinds" id="qk"></div></div>
+<button id="qx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <dialog class="sheet" id="log" aria-labelledby="lt"><form id="form" novalidate><div class="grab"><div><h2 id="lt" tabindex="-1" autofocus></h2><button type="button" class="lk" data-x>Cancel</button></div></div>
-<h3 style="margin-top:6px">How was it?</h3><div class="kinds" id="kinds"></div>
-<h3>When?</h3><div class="chips" id="when"><button type="button" data-v="0">Just now</button><button type="button" data-v="30">30 min ago</button><button type="button" data-v="60">1 hour ago</button><button type="button" data-v="pick">Pick a time</button></div><div class="pick" id="pick"><label for="dt">Date<input id="dt" type="date"></label><label for="tm">Time<input id="tm" type="time"></label></div>
-<h3>How did it feel? <small>Optional</small></h3><div class="chips" id="feel"><button type="button" data-f="easy">Easy</button><button type="button" data-f="strained">Strained</button><button type="button" data-f="urgent">Urgent</button></div>
-<h3><label for="nt" style="font:inherit;color:inherit">Note <small>Optional</small></label></h3><input id="nt" maxlength="140" autocomplete="off" placeholder="Coffee, travel, spicy dinner…">
-<div id="err" role="alert"></div><button class="cta" id="save">Log it</button><button type="button" class="del" id="del">Delete entry</button></form></dialog>
+<div class="lb" data-scroll><div class="kinds" id="kinds" role="group" aria-label="Consistency"></div>
+<h3><span id="wl">When?</span> <small id="wt" aria-live="polite"></small></h3><div class="seg" id="when" role="group" aria-labelledby="wl"><button type="button" data-v="0">Now</button><button type="button" data-v="15" aria-label="15 minutes ago">15 min</button><button type="button" data-v="30" aria-label="30 minutes ago">30 min</button><button type="button" data-v="60" aria-label="1 hour ago">1 hr</button><button type="button" data-v="pick" aria-label="Pick a date and time">Other</button></div><div class="pick" id="pick"><label for="dt">Date<input id="dt" type="date" min="2000-01-01"></label><label for="tm">Time<input id="tm" type="time"></label></div>
+<h3><span id="fe">How did it feel?</span> <small>Optional</small></h3><div class="chips" id="feel" role="group" aria-labelledby="fe"><button type="button" data-f="easy">Easy</button><button type="button" data-f="strained">Strained</button><button type="button" data-f="urgent">Urgent</button></div>
+<h3><label for="nt">Note</label> <small id="nc">Optional</small></h3><textarea id="nt" rows="1" maxlength="140" autocomplete="off" enterkeyhint="done" placeholder="Coffee, travel, spicy dinner…"></textarea>
+<button type="button" class="del" id="del">Delete entry</button></div>
+<div class="lf"><div id="err" role="alert"></div><button class="cta" id="save">Log it</button></div></form></dialog>
