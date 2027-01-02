@@ -41,10 +41,26 @@ function land(id, v, was) {
         ? `First one of ${y}. And so it begins.`
         : `That’s number ${c} of ${y}!`
       : v.d === day(n)
-        ? YAY[c % YAY.length]
+        ? cheer(v)
         : `Logged for ${nice(v.d, { weekday: 'long', month: 'short', day: 'numeric' })}.`,
     () => erase(id, 'Entry removed.'),
   );
+}
+// Something true about this one, and now and then a joke. Never the same twice running.
+let said = '';
+function cheer(v) {
+  const n = onDay(v.d).length,
+    s = streakNow(),
+    all = logBook().all,
+    i = all.findLastIndex(r => r.d === v.d && r.t === v.t),
+    gap = i > 0 ? D(v.d, v.t) - D(all[i - 1].d, all[i - 1].t) : 0,
+    o = [];
+  if (n > 1) o.push(`That’s ${n} today.`);
+  if (n === 1 && s > 2) o.push(`${s} days in a row.`);
+  if (gap >= 432e5) o.push(`${dur(gap)} since the last one.`);
+  const pool = (o.length && Math.random() > 0.25 ? o : YAY).filter(x => x !== said);
+  said = pool[Math.floor(Math.random() * pool.length)] || YAY[0];
+  return 'Logged. ' + said;
 }
 // Deletes an entry and offers it back, from a swipe, the form or an undo.
 async function erase(id, said) {
@@ -53,7 +69,8 @@ async function erase(id, said) {
   try {
     await moved(() => store.del(id));
   } catch {
-    oops();
+    feedback.warn();
+    toast('That entry couldn’t be deleted. Try again.');
     return false;
   }
   toast(
@@ -72,6 +89,8 @@ async function erase(id, said) {
             fresh = '';
           }
         },
+    'Undo',
+    said ? undefined : 1e4,
   );
   return true;
 }
@@ -104,7 +123,7 @@ function openQuick() {
   // A tip for people who have the hang of it, until they use it or have seen it a few times.
   const tip = rows.length > 4 && tips < 5 && matchMedia('(pointer:coarse)').matches;
   if (tip) pref.set('hold', tips + 1);
-  $('qp').textContent = tip ? 'Or hold +, slide to one and let go.' : 'Tap one to log it now.';
+  $('qp').textContent = 'Tap one to log it now.' + (tip ? ' Or hold + and slide.' : '');
   clearTimeout(qOff);
   quick.hidden = false;
   void quick.offsetWidth;
@@ -235,8 +254,12 @@ function form() {
   press($('when'), 'v', S.when);
   press($('feel'), 'f', S.feel);
   $('pick').hidden = S.when !== 'pick';
-  $('when').hidden = !!S.edit;
-  $('lt').textContent = S.edit ? 'Edit entry' : 'Log a poop';
+  $('when').hidden = !!(S.edit || S.past);
+  $('lt').textContent = S.edit
+    ? 'Edit entry'
+    : S.past && S.past === $('dt').value
+      ? `Log for ${nice(S.past, { weekday: 'short', month: 'short', day: 'numeric' })}`
+      : 'Log a poop';
   $('save').textContent = S.edit ? 'Save changes' : 'Log it';
   $('save').disabled = busy;
   $('del').hidden = !S.edit;
@@ -261,11 +284,18 @@ const state = () => JSON.stringify([S.kind, S.feel, S.when, $('nt').value, S.whe
 function openLog(r, d) {
   if (!ready) return toast(down || 'Your log is still loading.');
   if (busy) return;
-  const n = new Date();
-  Object.assign(S, { kind: r ? r.k : 0, feel: (r && r.f) || '', edit: r ? r.id : null, when: r || d ? 'pick' : '0' });
+  const n = new Date(),
+    past = !r && d && d !== day(n) ? d : ''; // adding one that was missed: the day is known, the time has to be given
+  Object.assign(S, {
+    kind: r ? r.k : 0,
+    feel: (r && r.f) || '',
+    edit: r ? r.id : null,
+    past,
+    when: r || past ? 'pick' : '0',
+  });
   $('nt').value = (r && r.n) || '';
   $('dt').value = r ? r.d : d || day(n);
-  $('tm').value = r ? r.t : clock(n);
+  $('tm').value = r ? r.t : past ? '' : clock(n);
   $('err').textContent = '';
   openSheet($('log'));
   form();
@@ -285,6 +315,7 @@ $('when').onclick = e => {
   // Picking starts from whatever was chosen last.
   if (b.dataset.v === 'pick') [$('dt').value, $('tm').value] = moment();
   S.when = b.dataset.v;
+  $('wt').ariaLive = 'polite'; // read out when they change it, not as the clock ticks
   $('err').textContent = '';
   feedback.tap();
   form();
@@ -297,6 +328,7 @@ $('feel').onclick = e => {
   form();
 };
 $('dt').oninput = $('tm').oninput = () => {
+  $('wt').ariaLive = 'polite';
   $('err').textContent = '';
   form();
 };
@@ -320,12 +352,11 @@ $('form').onsubmit = async e => {
   };
   if (!S.kind) return bad('Pick a consistency first.', $('kinds'));
   const [d, t] = moment();
-  if (!d || !t) return bad('Add a date and a time.', $('pick'));
+  if (!d || !t) return bad(d ? 'Add a time. A rough one is fine.' : 'Add a date and a time.', $('pick'));
   if (D(d, t) > new Date()) return bad('That time hasn’t happened yet.', $('pick'));
-  if (d < '2000') return bad('Check the year.', $('pick'));
+  if (d < '2000') return bad('That’s before 2000. Check the year.', $('pick'));
   $('save').disabled = true;
-  if (!(await commit({ d, t, k: S.kind, f: S.feel, n: $('nt').value }, S.edit, () => shut($('log')))))
-    bad('That didn’t save. Your storage may be full.');
+  if (!(await commit({ d, t, k: S.kind, f: S.feel, n: $('nt').value }, S.edit, () => shut($('log'))))) bad(unsaved());
   $('save').disabled = false;
 };
 $('del').onclick = async () => {
@@ -333,7 +364,8 @@ $('del').onclick = async () => {
   const id = S.edit;
   feedback.warn();
   await shut($('log'));
-  erase(id);
+  await erase(id);
+  if (document.activeElement === document.body) refocus(null);
 };
 // Put away with something in it, perhaps by accident: keep it one tap away.
 $('log').addEventListener('dismissed', () => {

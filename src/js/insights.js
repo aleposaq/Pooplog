@@ -42,10 +42,15 @@ const { analyse, tips, drawIns, dur } = (() => {
     say = (n, k = 'md') => shape(k).format(n * DAY),
     /* A range with a day and month only stays that short across New Year, where the browser would add both years. */
     spell = (a, b, k = 'md') =>
-      a === b ? say(a, k) : k === 'md' && parts(a)[0] !== parts(b)[0] ? `${say(a)} – ${say(b)}` : shape(k).formatRange(a * DAY, b * DAY),
+      a === b
+        ? say(a, k)
+        : k === 'md' && parts(a)[0] !== parts(b)[0]
+          ? `${say(a)} – ${say(b)}`
+          : shape(k).formatRange(a * DAY, b * DAY),
     time = t => shape('hm').format(Date.UTC(2027, 0, 1, t.slice(0, 2), t.slice(3))),
     hour = h => shape('h').format(Date.UTC(2027, 0, 1, h % 24)),
-    hours = (a, b) => (b > 23 ? `${hour(a)} – ${hour(b)}` : shape('h').formatRange(Date.UTC(2027, 0, 1, a), Date.UTC(2027, 0, 1, b)));
+    hours = (a, b) =>
+      b > 23 ? `${hour(a)} – ${hour(b)}` : shape('h').formatRange(Date.UTC(2027, 0, 1, a), Date.UTC(2027, 0, 1, b));
   const DAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'],
     WAYS = Object.keys(FEEL);
 
@@ -157,7 +162,8 @@ const { analyse, tips, drawIns, dur } = (() => {
     });
     /* Time between entries. A wait belongs to the window it ended in, so one that started earlier still counts. */
     const gaps = [];
-    for (let i = Math.max(1, i0); i < i0 + L.length; i++) gaps.push([all[i].at - all[i - 1].at, all[i - 1].n, all[i].n]);
+    for (let i = Math.max(1, i0); i < i0 + L.length; i++)
+      gaps.push([all[i].at - all[i - 1].at, all[i - 1].n, all[i].n]);
     const len = gaps.map(x => x[0]).sort((a, b) => a - b),
       long = gaps.reduce((a, b) => (a && a[0] > b[0] ? a : b), null);
     /* The busiest three hours in a row, round the clock, and the busiest three that do not overlap them. */
@@ -213,7 +219,8 @@ const { analyse, tips, drawIns, dur } = (() => {
   const prior = a => (a.sp === 365 ? 'a year earlier' : `the ${a.sp} days before`),
     inPrior = a => (a.sp === 365 ? '' : 'in ') + prior(a),
     /* "Up from 1.2 in the 30 days before." from the two printed values, so the words never disagree with the figures. */
-    versus = (x, y, a, u = '') => (x === y ? `The same as ${prior(a)}.` : `${+x > +y ? 'Up' : 'Down'} from ${y}${u} ${inPrior(a)}.`);
+    versus = (x, y, a, u = '') =>
+      x === y ? `The same as ${prior(a)}.` : `${+x > +y ? 'Up' : 'Down'} from ${y}${u} ${inPrior(a)}.`;
   const enough = a => a.n >= 5 && a.days >= 5;
 
   /* What stands out, best first: {t: title, s: sentence, bar?: two values to compare, each [label, value, text]}.
@@ -315,10 +322,17 @@ const { analyse, tips, drawIns, dur } = (() => {
     week.sort((x, y) => Math.abs(y[0]) - Math.abs(x[0]));
     if (week[0]) {
       const [z, t, l, u, m, v] = week[0];
-      put('week', 0.8, z, t, `${num(u)} a day on ${l === 'Weekends' ? 'weekends' : l}, compared with ${num(v)} on ${m.toLowerCase()}.`, [
-        [l, u, num(u) + ' a day'],
-        [m, v, num(v) + ' a day'],
-      ]);
+      put(
+        'week',
+        0.8,
+        z,
+        t,
+        `${num(u)} a day on ${l === 'Weekends' ? 'weekends' : l}, compared with ${num(v)} on ${m.toLowerCase()}.`,
+        [
+          [l, u, num(u) + ' a day'],
+          [m, v, num(v) + ' a day'],
+        ],
+      );
     }
     const W = usual(a);
     if (W)
@@ -331,7 +345,7 @@ const { analyse, tips, drawIns, dur } = (() => {
         [
           [W.l, W.v, share(W.v, a.n)],
           [`Next busiest, ${hours(a.next.h, a.next.h + 3)}`, a.next.v, share(a.next.v, a.n)],
-        ],
+        ].slice(0, a.next.v ? 2 : 0),
       );
     if (a.days >= 7 && a.active === a.days)
       put(
@@ -339,7 +353,7 @@ const { analyse, tips, drawIns, dur } = (() => {
         0.5,
         a.days / 8,
         'Not a day missed',
-        `At least one on every one of ${past ? `those ${a.days} days` : `the last ${a.days} finished days`}.`,
+        `At least one on each of ${past ? `those ${a.days} days` : `the last ${a.days} finished days`}.`,
       );
     if (a.n >= 10 && a.long && a.long[0] >= Math.max(1728e5, 3 * a.med))
       put(
@@ -357,24 +371,17 @@ const { analyse, tips, drawIns, dur } = (() => {
         0.3,
         2,
         i ? `${FEEL[WAYS[i]]} ${past ? 'came' : 'comes'} up most` : 'Mostly easy',
-        `${F[i]} of the ${Fn} entries where you noted a feeling.`,
-        [
+        `${F[i] === Fn ? `All ${Fn}` : `${F[i]} of the ${Fn}`} entries where you noted a feeling.`,
+        F[i] < Fn && [
           [FEEL[WAYS[i]], F[i], p],
           ['Everything else', Fn - F[i], 100 - parseInt(p) + '%'],
         ],
       );
     }
     if (!o.length) {
-      const flat = a.B && B.length >= 5 && Math.abs(a.avg - a.pavg) < 0.2 && Math.abs(split(a.g)[1] - split(a.pg)[1]) < 10;
-      put(
-        'none',
-        0,
-        0,
-        flat ? 'Steady as it goes' : 'No clear pattern',
-        flat
-          ? `${num(a.avg)} a day, much the same as ${prior(a)}.`
-          : `Any differences in ${a.sp === 365 ? 'this year' : `these ${a.sp} days`} could easily be chance.`,
-      );
+      const flat =
+        a.B && B.length >= 5 && Math.abs(a.avg - a.pavg) < 0.2 && Math.abs(split(a.g)[1] - split(a.pg)[1]) < 10;
+      if (flat) put('none', 0, 0, 'Steady as it goes', `${rate(a.avg)} a day, much the same as ${prior(a)}.`);
     }
     return o.sort((x, y) => y.w - x.w).slice(0, 5);
   }
@@ -393,7 +400,8 @@ const { analyse, tips, drawIns, dur } = (() => {
     const cut = [];
     if (a.sp <= 30) for (let n = a.s; n <= a.e; n++) cut.push([n, n]);
     else if (a.sp === 90) for (let i = 12; i >= 0; i--) cut.push([Math.max(a.s, a.e - 7 * i - 6), a.e - 7 * i]);
-    else for (let i = 0, [y, m] = parts(a.s); i < 12; i++) cut.push([ymd(y, m + i), Math.min(a.e, ymd(y, m + i + 1) - 1)]);
+    else
+      for (let i = 0, [y, m] = parts(a.s); i < 12; i++) cut.push([ymd(y, m + i), Math.min(a.e, ymd(y, m + i + 1) - 1)]);
     let shown = -1;
     return cut.map(([x, y], i) => {
       const L = a.L.slice(below(a.L, x), below(a.L, y + 1)),
@@ -443,7 +451,8 @@ const { analyse, tips, drawIns, dur } = (() => {
     let best;
     for (const step of whole ? [1, 2, 3, 4, 5, 10, 20, 50] : [0.5, 1, 2, 3, 4, 5, 10, 20, 50]) {
       const k = Math.max(2, Math.ceil(m / step - 1e-9));
-      if (k <= 3 && (!best || k * step < best.top)) best = { top: k * step, at: Array.from({ length: k }, (_, i) => (i + 1) * step) };
+      if (k <= 3 && (!best || k * step < best.top))
+        best = { top: k * step, at: Array.from({ length: k }, (_, i) => (i + 1) * step) };
     }
     return best || { top: m, at: [m] };
   }
@@ -483,17 +492,18 @@ const { analyse, tips, drawIns, dur } = (() => {
   };
   function leadCard(a, f) {
     if (!f.length) {
+      if (a.n >= 5 && a.days >= 5) return ''; // plenty to go on, and nothing stands out: the charts speak for themselves
       if (a.page)
         return `<section class="cd"><h2>Too few to call</h2><p class="sub">${many(a.n, 'entry').replace('entrys', 'entries')} here. Patterns need at least five, over five days.</p></section>`;
       const by = a.n < 5,
         left = by ? 5 - a.n : 5 - a.days;
-      return `<section class="cd"><h2>Patterns are coming</h2><p class="sub">${by ? `Log ${left} more` : `Keep going for ${many(left, 'more day')}`} and this spot will point out what’s usual for you.</p><div class="i-mt"><i style="width:${(by ? a.n : a.days) * 20}%"></i></div></section>`;
+      return `<section class="cd"><h2>Patterns are coming</h2><p class="sub">${by ? `Log ${left} more` : `Keep going for ${many(left, 'more day')}`} and this spot will point out what’s usual for you.</p><div class="dots5" role="img" aria-label="${by ? a.n : a.days} of 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < (by ? a.n : a.days) ? 'on' : ''}"></i>`).join('')}</div></section>`;
     }
     const li = x => `<li><b>${x.t}</b><span>${x.s}</span></li>`,
       [x, ...rest] = f,
-      m = x.bar && Math.max(x.bar[0][1], x.bar[1][1]);
+      m = x.bar?.length && Math.max(x.bar[0][1], x.bar[1][1]);
     return `<section class="cd i-lead"><h2>${x.t}</h2>${
-      x.bar
+      x.bar?.length
         ? `<ul class="i-vs">${x.bar.map(([l, v, t]) => `<li><span>${l}</span><b>${t}</b><i><u style="width:${(v / m) * 100}%"></u></i></li>`).join('')}</ul>`
         : `<p class="sub">${x.s}</p>`
     }${rest.length ? `<ul class="tips">${(rest.length < 3 ? rest : rest.slice(0, 1)).map(li).join('')}</ul>` : ''}${rest.length > 2 ? more('tips', `Show ${rest.length - 1} more`, () => `<ul class="tips">${rest.slice(1).map(li).join('')}</ul>`) : ''}</section>`;
@@ -508,9 +518,13 @@ const { analyse, tips, drawIns, dur } = (() => {
       avgAt = (a.avg / sc.top) * 100;
     b.top = sc.top;
     const rest = few
-      ? [a.n, 'logged so far', a.page ? spell(a.from, a.e) : a.from === a.td ? 'Your log starts today.' : `Since ${say(a.from, 'wmd')}.`]
+      ? [
+          a.n,
+          'logged so far',
+          a.page ? spell(a.from, a.e) : a.from === a.td ? 'Your log starts today.' : `Since ${say(a.from, 'wmd')}.`,
+        ]
       : [
-          num(a.avg),
+          rate(a.avg),
           'a day on average',
           a.B && lede !== 'often' && lede !== 'none'
             ? versus(num(a.avg), num(a.pavg), a)
@@ -519,17 +533,21 @@ const { analyse, tips, drawIns, dur } = (() => {
     const stat = (v, l) => `<li><b class="num">${v}</b><span>${l}</span></li>`;
     return `<section class="cd"><h2>How often</h2>${readout('i-o', ...rest)}<div class="i-plot" id="i-often" tabindex="0" role="slider" aria-label="Poops by ${unit(a).toLowerCase()}" aria-valuemin="0" aria-valuemax="${b.length - 1}" aria-valuenow="${b.length - 1}" aria-valuetext="${rest.join(' ')}">${sc.at
       .map(
-        v => `<u style="bottom:${(v / sc.top) * 100}%">${few || Math.abs(v - a.avg) / sc.top > 0.13 ? `<span>${num(v)}</span>` : ''}</u>`,
+        v =>
+          `<u style="bottom:${(v / sc.top) * 100}%">${few || Math.abs(v - a.avg) / sc.top > 0.13 ? `<span>${num(v)}</span>` : ''}</u>`,
       )
       .join(
         '',
       )}${pre ? `<div class="i-pre" style="width:${pre * w}%">${pre * w > 40 ? `<span>Your log starts ${say(a.first)}</span>` : ''}</div>` : ''}<div class="i-rule" style="width:${w}%"></div><div class="i-clip"><div class="i-bars">${b
-      .map(x => `<i${x.open ? ' class="open"' : ''}><b style="transform:translateY(${100 - (x.v / sc.top) * 100}%)"></b></i>`)
+      .map(
+        x =>
+          `<i${x.open ? ' class="open"' : ''}><b style="transform:translateY(${100 - (x.v / sc.top) * 100}%)"></b></i>`,
+      )
       .join(
         '',
       )}</div></div>${few ? '' : `<s style="bottom:${avgAt}%;left:${pre * w}%"><span>avg</span></s>`}</div>${axis(b.map((x, i) => [(i + 0.5) * w, x.a || '']).filter(x => x[1]))}${
       open ? `<p class="i-key"><i></i>${a.sp === 365 ? `${say(open.x, 'M')} so far` : 'Today so far'}</p>` : ''
-    }${few ? '' : `<ul class="i-st">${stat(a.n, 'logged')}${stat(ratio(a.active, a.days), 'days with one')}${stat(a.gaps > 2 ? dur(a.med) : '–', 'usual gap')}</ul>`}${more(
+    }${few ? '' : `<ul class="i-st">${stat(a.n, 'logged')}${stat(ratio(a.active, a.days), 'days with one')}${stat(a.gaps > 2 ? dur(a.med) : '–', 'usual wait')}</ul>`}${more(
       'often',
       'Show as a table',
       () =>
@@ -566,8 +584,10 @@ const { analyse, tips, drawIns, dur } = (() => {
               '',
               `The busiest three hours, ${hours(a.win.h, a.win.h + 3)}, hold ${share(a.win.v, a.n)}.`,
             )
-    }<div class="i-heat" id="i-heat" tabindex="0" role="group" aria-label="Time of day by day of the week. ${W ? `Busiest from ${W.l}.` : 'No usual time yet.'} Use the arrow keys to read each square."><div class="i-hr"><div class="i-lay">${a.hrs
-      .map((v, h) => `<i${inW(h) ? ' class="in"' : ''}><b style="transform:translateY(${100 - (v / m) * 100}%)"></b></i>`)
+    }<div class="i-heat" id="i-heat" tabindex="0" role="group" aria-label="Time of day by day of the week. ${W ? `Busiest from ${W.l}.` : 'No usual time yet.'} The table below has every number."><div class="i-hr"><div class="i-lay">${a.hrs
+      .map(
+        (v, h) => `<i${inW(h) ? ' class="in"' : ''}><b style="transform:translateY(${100 - (v / m) * 100}%)"></b></i>`,
+      )
       .join(
         '',
       )}</div></div><div class="i-dw" aria-hidden="true">${DAYS.map((_, i) => `<span>${say(3 + i, 'w')}</span>`).join('')}</div><div class="i-gr"><div class="i-lay">${rate
@@ -612,7 +632,9 @@ const { analyse, tips, drawIns, dur } = (() => {
               x =>
                 `<i>${x.n < 3 ? '' : `<b>${x.g.map((v, i) => (v ? `<q style="flex:${v} 0 0;background:var(--c${i + 1})"></q>` : '')).join('')}</b>`}</i>`,
             )
-            .join('')}</div></div></div>${axis(b.map((x, i) => [((i + 0.5) * 100) / b.length, x.a || '']).filter(x => x[1]))}${more(
+            .join(
+              '',
+            )}</div></div></div>${axis(b.map((x, i) => [((i + 0.5) * 100) / b.length, x.a || '']).filter(x => x[1]))}${more(
             'mixes',
             'Show as a table',
             () =>
@@ -645,7 +667,8 @@ const { analyse, tips, drawIns, dur } = (() => {
           : [],
       ),
       every = new Set(cut.flat()),
-      one = s => (s.endsWith('’s') ? s.slice(0, -2) : s.endsWith('s') && every.has(s.slice(0, -1)) ? s.slice(0, -1) : s);
+      one = s =>
+        s.endsWith('’s') ? s.slice(0, -2) : s.endsWith('s') && every.has(s.slice(0, -1)) ? s.slice(0, -1) : s;
     cut.forEach((c, i) => {
       if (!c.length) return;
       const w = c.map(one),
@@ -678,7 +701,15 @@ const { analyse, tips, drawIns, dur } = (() => {
           .map(([x, y, f, s]) => {
             const u = x.filter(f).length,
               v = y.filter(f).length;
-            return { s, u, v, x: x.length, y: y.length, d: u / x.length - v / y.length, z: zShare(u, x.length, v, y.length) };
+            return {
+              s,
+              u,
+              v,
+              x: x.length,
+              y: y.length,
+              d: u / x.length - v / y.length,
+              z: zShare(u, x.length, v, y.length),
+            };
           })
           .filter(x => Math.abs(x.d) >= 0.2 && Math.abs(x.z) >= 2.6)
           .sort((x, y) => Math.abs(y.z) * (y.d > 0 ? 1.2 : 1) - Math.abs(x.z) * (x.d > 0 ? 1.2 : 1))[0]; // “all were loose” before “none were firm”
@@ -692,11 +723,9 @@ const { analyse, tips, drawIns, dur } = (() => {
     const noted = all.filter(x => FEEL[x.r.f]),
       by = GN.map((_, i) => noted.filter(x => x.g === i)),
       full = by.filter(x => x.length >= MIN).length > 1,
-      W = words(all),
-      told = W.filter(x => x.best),
-      same = W.filter(x => !x.best),
+      told = words(all).filter(x => x.best), // words that make no difference are not news
       felt = (x, f) => x.filter(r => r.r.f === f).length;
-    if (noted.length < 10 && !W.length) return '';
+    if (noted.length < 10 && !told.length) return '';
     /* The feeling that leans hardest towards one group: 20 points and 2.6 standard errors more than the rest, as nine pairs are compared. */
     let best = null;
     by.forEach((x, i) => {
@@ -728,7 +757,7 @@ const { analyse, tips, drawIns, dur } = (() => {
           ? `${GN[best.i]} ones felt ${best.f} ${best.u} of the time. ${best.v ? `For the rest it was ${best.v}.` : 'The rest never did.'}`
           : 'Where you noted a feeling.'
       }</p><table class="i-mx"><caption class="i-vh">How entries felt, by consistency</caption><thead><tr><td></td>${WAYS.map(f => `<th scope="col">${FEEL[f]}</th>`).join('')}</tr></thead><tbody>${full ? GN.map((g, i) => row(g, by[i], i + 1)).join('') : ''}${row('All', noted)}</tbody></table>`;
-    if (W.length && title !== 'In your notes') h += '<h3>In your notes</h3>';
+    if (told.length && title !== 'In your notes') h += '<h3>In your notes</h3>';
     if (told.length)
       h += `<ul class="tips i-nt">${told
         .map(({ w, n, best: b }) => {
@@ -736,13 +765,11 @@ const { analyse, tips, drawIns, dur } = (() => {
           return `<li><b>“${esc(w)}” <small>${n} times</small></b><span>${much} ${b.s}. Without it, ${b.v ? share(b.v, b.y) : 'none'}.</span></li>`;
         })
         .join('')}</ul>`;
-    if (same.length) {
-      const l = same.map((x, i) => `“${esc(x.w)}” (${x.n}${i ? '' : ' times'})`);
-      h += `<p class="sub i-same">No clear difference with ${l.length > 1 ? l.slice(0, -1).join(', ') + ' or ' : ''}${l.at(-1)}.</p>`;
-    }
     return (
       h +
-      (best || told.length ? '<p class="i-fine">These turn up together. That doesn’t mean one causes the other.</p>' : '') +
+      (best || told.length
+        ? '<p class="i-fine">These turn up together. That doesn’t mean one causes the other.</p>'
+        : '') +
       '</section>'
     );
   }
@@ -776,8 +803,9 @@ const { analyse, tips, drawIns, dur } = (() => {
     const [my, mm] = parts(mo.n),
       mdays = Math.min(td + 1, ymd(my, mm + 1)) - Math.max(mo.n, all[0].n);
     const yr = (a, b) => spell(a, b, parts(a)[0] === parts(td)[0] && parts(b)[0] === parts(td)[0] ? 'md' : 'mdy'),
-      li = (v, l, s, n) => `<li><button class="rw" data-rec="${iso(n)}"><span><b>${v}</b><small>${l}, ${s}</small></span></button></li>`;
-    return `<section class="cd"><h2>Records</h2><ul class="rows i-rec">${li(many(st.v, 'day') + ' in a row', 'Longest streak', yr(st.a, st.b) + (st.b >= td - 1 && st.v > 1 ? ', and counting' : ''), st.b)}${li(`${top.v} in one day`, 'Biggest day', yr(top.n, top.n) + (top.c > 1 ? `, tied with ${many(top.c - 1, 'other')}` : ''), top.n)}${mon.size > 1 ? li(`${mo.v} in ${say(mo.n, 'My')}`, 'Busiest month', `${num(mo.v / mdays)} a day`, mo.n) : ''}${li(dur(wait.v), 'Longest wait', yr(wait.a, wait.b), wait.b)}</ul></section>`;
+      li = (v, l, s, n) =>
+        `<li><button class="rw" data-rec="${iso(n)}"><span><b>${v}</b><small>${l}, ${s}</small></span></button></li>`;
+    return `<section class="cd"><h2>Records</h2><ul class="rows i-rec">${st.v < 2 ? '' : li(many(st.v, 'day') + ' in a row', 'Longest streak', yr(st.a, st.b) + (st.b >= td - 1 && st.v > 1 ? ', and counting' : ''), st.b)}${top.v < 2 ? '' : li(`${top.v} in one day`, 'Biggest day', yr(top.n, top.n) + (top.c > 1 ? `, tied with ${many(top.c - 1, 'other')}` : ''), top.n)}${mon.size > 1 ? li(`${mo.v} in ${say(mo.n, 'My')}`, 'Busiest month', `${num(mo.v / mdays)} a day`, mo.n) : ''}${li(dur(wait.v), 'Longest wait', yr(wait.a, wait.b), wait.b)}</ul></section>`;
   }
   let kept = {};
   function allTime() {
@@ -970,7 +998,11 @@ const { analyse, tips, drawIns, dur } = (() => {
   function fit() {
     const ax = [...$('iwin').querySelectorAll('.i-ax')].map(x => {
       const W = x.clientWidth;
-      return [W, [...x.children].map(e => [e, e.offsetWidth, (parseFloat(e.style.left) / 100) * W]), x.matches('.i-in') ? 0 : 0.5];
+      return [
+        W,
+        [...x.children].map(e => [e, e.offsetWidth, (parseFloat(e.style.left) / 100) * W]),
+        x.matches('.i-in') ? 0 : 0.5,
+      ];
     });
     ax.forEach(([W, L, mid]) => {
       const box = L.map(([e, w, x]) => [e, Math.max(0, Math.min(W - w, x - w * mid)), w]),
@@ -1007,10 +1039,13 @@ const { analyse, tips, drawIns, dur } = (() => {
         const to = 1 - b[i].v / b.top,
           from = days0.length ? days0[Math.floor(((i + 0.5) / b.length) * days0.length)] : 1;
         if (Math.abs(from - to) > 0.001)
-          el.firstChild.animate([{ transform: `translateY(${from * 100}%)` }, { transform: `translateY(${to * 100}%)` }], {
-            ...ease,
-            delay: days0.length ? 0 : (i / b.length) * 180,
-          });
+          el.firstChild.animate(
+            [{ transform: `translateY(${from * 100}%)` }, { transform: `translateY(${to * 100}%)` }],
+            {
+              ...ease,
+              delay: days0.length ? 0 : (i / b.length) * 180,
+            },
+          );
       });
     for (const k of ['.i-hr', '.i-gr', '#i-mixes .i-clip']) {
       const host = $('iwin').querySelector(k),
@@ -1018,10 +1053,12 @@ const { analyse, tips, drawIns, dur } = (() => {
       if (!host || !old) continue;
       old.classList.add('i-old');
       host.append(old);
-      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished.then(
-        () => old.remove(),
-        () => old.remove(),
-      );
+      old
+        .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' })
+        .finished.then(
+          () => old.remove(),
+          () => old.remove(),
+        );
     }
   }
 
@@ -1051,7 +1088,7 @@ const { analyse, tips, drawIns, dur } = (() => {
     tables = {};
     if (!a.n) {
       days0 = [];
-      box.innerHTML = `<div class="cd none">${icon(3)}<p>${none ? 'Log a few and your patterns will show up here.' : `Nothing logged ${page ? 'in this stretch' : `in the last ${span === 365 ? '12 months' : span + ' days'}`}.`}</p>${none ? '<button class="cta" data-new="">Log a poop</button>' : ''}</div>`;
+      box.innerHTML = `<div class="cd none">${icon(3)}<p>${none ? esc(down) || 'Log a few and your patterns will show up here.' : `Nothing logged ${page ? 'in this stretch' : `in the last ${span === 365 ? '12 months' : span + ' days'}`}.`}</p>${none && !down ? '<button class="cta" data-new="">Log a poop</button>' : ''}</div>`;
       return;
     }
     const b = buckets(a),
@@ -1105,7 +1142,11 @@ const { analyse, tips, drawIns, dur } = (() => {
     const way = n > page ? 1 : -1;
     page = n;
     feedback.tap();
+    const on = document.activeElement;
     drawIns(way);
+    // The button just used stops at either end; the other one takes over.
+    if (on?.disabled && /^i(prev|next)$/.test(on.id))
+      $(on.id === 'inext' ? 'iprev' : 'inext').focus({ preventScroll: true, focusVisible: byKey });
   };
   $('iprev').onclick = () => flip(page + 1);
   $('inext').onclick = () => flip(page - 1);

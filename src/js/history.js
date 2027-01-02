@@ -34,7 +34,7 @@ function pageHTML(i) {
   for (let x = 1, z = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate(); x <= z; x++) {
     const d = `${pre}-${p2(x)}`,
       q = onDay(d).length;
-    h += `<button class="day l${shade(q)}${d === td ? ' now' : ''}" data-d="${d}" ${d > td && !q ? 'disabled' : ''} aria-label="${nice(d)}: ${q} logged"><b>${x}</b><span>${q > 4 ? q : '<u></u>'.repeat(q)}</span></button>`;
+    h += `<button class="day l${shade(q)}${d === td ? ' now' : ''}" data-d="${d}" ${d === td ? 'aria-current="date"' : ''} ${d > td && !q ? 'disabled' : ''} aria-label="${nice(d)}: ${q} logged"><b>${x}</b><span>${q > 4 ? q : '<u></u>'.repeat(q)}</span></button>`;
   }
   return h;
 }
@@ -44,6 +44,7 @@ function pageAt(p) {
     w = box.clientWidth,
     a = Math.floor(p + 1e-4),
     need = Math.abs(p - Math.round(p)) < 1e-3 ? [Math.round(p)] : [a, a + 1];
+  if (!need.includes(pg.to)) need.push(pg.to); // the page that gives the card its height is always there
   pg.at = p;
   pg.els.forEach((el, i) => {
     if (!need.includes(i)) {
@@ -89,11 +90,16 @@ function pageTo(i, v = 0) {
     view = pg.years ? new Date(i, view.getMonth(), 1) : monthAt(i);
     sel = '';
   }
+  const on = document.activeElement;
   glide(() => {
     pageAt(pg.at);
     pageHead();
     if (moved) drawList(true);
   });
+  if (moved) $('hsay').textContent = `${pageName(i)}. ${$('msum').textContent}`;
+  // The button just used can go away with the last page; the title takes over.
+  if (['prev', 'next', 'jump'].includes(on?.id) && (on.disabled || on.hidden))
+    $('month').focus({ preventScroll: true, focusVisible: byKey });
   pg.stop = springTo(
     pg.at * w,
     i * w,
@@ -170,7 +176,7 @@ function drawList(turned) {
       L = onDay(d);
     entryList(s.querySelector('ul'), [...L].reverse());
     if (sel) s.querySelector('p').hidden = !!L.length;
-    else s.querySelector('.n').textContent = L.length;
+    else s.querySelector('.n').innerHTML = `${L.length}<span class="i-vh"> logged</span>`;
   });
   if (turned) once(box, 'turn', 260);
 }
@@ -182,12 +188,14 @@ function pageMode(years, month) {
   pg.stop = null;
   if (month !== undefined) view = monthAt(month);
   sel = '';
+  const inside = $('cal').contains(document.activeElement);
   glide(() => {
     pg.years = years;
     pg.at = null;
     drawHist();
   });
   once($('cal'), years ? 'out' : 'in', 300);
+  if (inside) $('month').focus({ preventScroll: true, focusVisible: byKey });
 }
 $('month').onclick = () => {
   feedback.tap();
@@ -252,7 +260,9 @@ $('cal').onkeydown = e => {
 };
 $('hlist').addEventListener('click', e => {
   if (e.target.id !== 'all') return;
+  const was = sel;
   sel = '';
   drawList(true);
+  $('cal').querySelector(`.cal:not(.off) [data-d="${was}"]`)?.focus({ preventScroll: true, focusVisible: byKey });
 });
 addEventListener('resize', () => cur === 'hist' && !pg.stop && pg.at !== null && pageAt(pg.to));

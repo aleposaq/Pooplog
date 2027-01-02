@@ -563,7 +563,7 @@ const CASES = [
   ok(
     'the image holds the summary and nothing else',
     T.slice(3).filter(x => !lines.includes(x)),
-    ['Poop Log Wrapped'],
+    ['Poop log Wrapped'],
   );
   ok('no note in the file', await p.evaluate(() => /SECRET/.test(window.bytes)), false);
   await p.evaluate(() => {

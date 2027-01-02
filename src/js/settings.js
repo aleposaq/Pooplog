@@ -10,19 +10,31 @@ function theme() {
   tint();
 }
 // The bar behind the clock takes the colour of whatever it touches: the pink tile on Today, the page elsewhere, darker behind a sheet.
+const wallUp = () => {
+  const h = document.querySelector('.tab:not([hidden]) > :is(.hero, .w-hero)');
+  return !!h && h.getBoundingClientRect().bottom > 0;
+};
 function tint() {
   if ($('wrap').open) return; // Wrapped paints it to match each card
-  const big = $('hi')?.open,
-    tile = document.querySelector('.hero'),
-    el = (big || cur === 'today') && tile ? tile : document.body;
-  let c = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+  const hi = $('hi')?.open,
+    tile = hi || $('flush') || wallUp();
+  let c = (
+    getComputedStyle(tile ? document.querySelector('.hero') : document.body).backgroundColor.match(/[\d.]+/g) || []
+  )
+    .slice(0, 3)
+    .map(Number);
   if (c.length < 3) return;
-  if (!big && document.querySelector('.sheet[open]:not(.bye)')) c = c.map((v, i) => (v + [26, 11, 17][i]) / 2);
+  if (!hi && !$('flush') && document.querySelector('.sheet[open]:not(.bye), #quick.on'))
+    c = c.map((v, i) => (v + [26, 11, 17][i]) / 2);
   const hex = '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
   document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content !== hex && (m.content = hex));
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', tint);
 new MutationObserver(tint).observe(document.documentElement, { attributeFilter: ['class'] });
+new MutationObserver(tint).observe($('quick'), { attributeFilter: ['class'] });
+new MutationObserver(tint).observe(document.body, { childList: true }); // the flush comes and goes here
+let wasUp = true;
+addEventListener('scroll', () => wallUp() !== wasUp && ((wasUp = !wasUp), tint()), { passive: true });
 
 /* files out */
 async function give(name, text, type) {
@@ -60,7 +72,10 @@ async function backup() {
   return true;
 }
 // A spreadsheet runs a cell that starts with one of these as a formula. A leading apostrophe makes it text.
-const cell = s => `"${String(s).replace(/^(?=\s*[=+\-@\t\r\n|%＝＋－＠])/, "'").replace(/"/g, '""')}"`;
+const cell = s =>
+  `"${String(s)
+    .replace(/^(?=\s*[=+\-@\t\r\n|%＝＋－＠])/, "'")
+    .replace(/"/g, '""')}"`;
 const sheetFile = () =>
   '\ufeff' +
   [
@@ -78,7 +93,8 @@ function unpack(text) {
   const not = 'That file isn’t a Poop log backup. Look for one named poop-log and a date.';
   const o = unjson(text);
   if (!o) throw /^\s*\{[\s\S]*"k"/.test(text) ? 'That backup is cut off or damaged. Try an older one.' : not;
-  if (o.app === 'poop-log' && o.format > 2) throw 'That backup comes from a newer version of Poop log. Update this one first.';
+  if (o.app === 'poop-log' && o.format > 2)
+    throw 'That backup comes from a newer version of Poop log. Close this app, open it again to update, then try again.';
   const full = isObj(o.entries) && !good(o.entries),
     all = Object.entries(full ? o.entries : o),
     list = all
@@ -132,14 +148,14 @@ let shownSet = 'main',
 const setViews = {
   main() {
     const last = +pref.get('backup', 0),
-      bin = store.bin(),
+      bin = ready && store.bin(),
       left = bin && Math.max(1, BINDAYS - Math.floor((Date.now() - bin.at) / 864e5));
     return [
       'Settings',
       `<h3>Appearance</h3><div class="seg" id="th" role="group" aria-label="Appearance"><button data-h="system">Automatic</button><button data-h="light">Light</button><button data-h="dark">Dark</button></div>
 <h3>Logging</h3><div class="set">${switchRow('fl', pref.get('flush', '1') === '1', 'Flush after each entry')}${switchRow('snd', pref.get('sound', '0') === '1', 'Sounds', 'A small plop when you log')}</div>
 <h3>Your data</h3><div class="set">${setRow('save', 'Save a backup', last ? shortDate(last) : 'None yet', 's1')}${setRow('pick', 'Restore a backup', '', 's2')}${rows.length ? setRow('csv', 'Export for a spreadsheet', '', 's3') : ''}</div>
-<p class="note">${rows.length ? `${ents(rows.length)}, kept only on this ${HOME.device}.` : `Entries are kept only on this ${HOME.device}.`} Deleting the app deletes them, so save a backup somewhere else now and then.${store.odd ? ` ${ents(store.odd)} can’t be shown by this version. ${store.odd === 1 ? 'It is' : 'They are'} safe, and included in backups.` : ''}</p>
+<p class="note">${rows.length ? `${ents(rows.length)}, kept only on this ${HOME.device}.` : `Entries are kept only on this ${HOME.device}.`} ${HOME.ios && !HOME.app ? 'Clearing this browser’s data deletes them' : 'Deleting the app deletes them'}, so save a backup somewhere else now and then.${store.odd ? ` ${ents(store.odd)} can’t be shown by this version. ${store.odd === 1 ? 'It is' : 'They are'} safe, and included in backups.` : ''}</p>
 ${bin ? `<h3>Recently deleted</h3><div class="set">${setRow('refill', `Bring back ${ents(bin.n)}`, many(left, 'day') + ' left')}${setRow('burn', '<span class="red">Erase for good</span>')}</div>` : ''}
 ${rows.length || store.odd ? `<div class="set apart">${setRow('wipe', '<span class="red">Delete all entries</span>', '', 's4')}</div>` : ''}
 <h3>About</h3><div class="set">${update.ready ? setRow('update', 'An update is ready', 'Restart') : ''}${HOME.ios && !HOME.app ? setRow('home', 'Add to your Home Screen') : ''}<div class="opt"><span>Version</span><em>${VERSION} <small>(${BUILD})</small></em></div></div>
@@ -158,7 +174,8 @@ ${rows.length || store.odd ? `<div class="set apart">${setRow('wipe', '<span cla
       o = { month: 'short', year: 'numeric' },
       [a, b] = [nice(ds[0], o), nice(ds.at(-1), o)],
       notes = [
-        p.kept && `${ents(p.kept)} ${p.kept === 1 ? 'has' : 'have'} changed here since, and ${p.kept === 1 ? 'stays as it is' : 'stay as they are'}.`,
+        p.kept &&
+          `${ents(p.kept)} ${p.kept === 1 ? 'has' : 'have'} changed here since, and ${p.kept === 1 ? 'stays as it is' : 'stay as they are'}.`,
         v.odd && `${ents(v.odd)} in the file can’t be read and will be left out.`,
       ].filter(Boolean);
     return [
@@ -174,9 +191,9 @@ ${n ? `<button class="cta" data-do="restore" id="rgo">Add ${ents(n)}</button>` :
     const last = +pref.get('backup', 0);
     return [
       'Delete everything?',
-      `<div class="say"><p>This takes ${rows.length === 1 ? 'your only entry' : `all ${ents(rows.length)}`} out of your log, and your stats and Wrapped with them.</p><p>You can bring them back from Settings for ${BINDAYS} days. After that they’re gone.</p></div>
+      `<div class="say"><p>This takes ${rows.length + store.odd === 1 ? 'your only entry' : `all ${ents(rows.length + store.odd)}`} out of your log, and your stats and Wrapped with them.</p><p>You can bring them back from Settings for ${BINDAYS} days. After that they’re gone.</p></div>
 <button class="cta" data-do="main">Keep my log</button>${setRow('save', 'Save a backup first', last ? shortDate(last) : 'None yet')}
-<button class="alt red" data-do="empty" id="s5">Delete ${ents(rows.length || store.odd)}</button>`,
+<button class="alt red" data-do="empty" id="s5">Delete ${ents(rows.length + store.odd)}</button>`,
       true,
     ];
   },
@@ -229,11 +246,11 @@ const setActs = {
     });
   },
   async empty() {
-    const n = rows.length || store.odd;
-    store.empty();
+    const n = rows.length + store.odd,
+      undo = store.empty();
     await shut($('sets'));
     feedback.warn();
-    toast(`${ents(n)} deleted.`, () => store.refill());
+    toast(`${ents(n)} deleted.`, undo, 'Undo', 1e4);
   },
   async refill() {
     const n = store.refill();
@@ -249,6 +266,7 @@ const setActs = {
     }
     store.burn();
     drawSets();
+    $('st').focus();
   },
   update(b) {
     b.disabled = true;
@@ -276,7 +294,7 @@ $('setb').onclick = async e => {
       let p = $('setb').querySelector('.oops');
       if (!p) $('setb').append((p = Object.assign(document.createElement('p'), { className: 'note oops' })));
       p.setAttribute('role', 'alert');
-      p.textContent = 'That didn’t save, and nothing was changed. This phone’s storage may be full.';
+      p.textContent = `That didn’t save, and nothing was changed. Try again, or free up some space on this ${HOME.device}.`;
       p.scrollIntoView({ block: 'nearest' });
       feedback.warn();
     }

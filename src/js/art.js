@@ -672,9 +672,19 @@ const { icon, flush, confetti } = (() => {
   return { icon: i => ICON[i], flush, confetti };
 })();
 const YAY = [
-    'Logged. Nicely done.',
-    'Logged. Another one for the books.',
-    'Logged. Mission accomplished.',
-    'Logged. Lighter already.',
+    'Nicely done.',
+    'One for the books.',
+    'Mission accomplished.',
+    'Lighter already.',
+    'Smooth operation.',
+    'The paperwork is done.',
+    'Right on schedule.',
+    'A job well done.',
+    'Wash your hands.',
+    'All clear.',
+    'Another one down.',
+    'Duty fulfilled.',
+    'You may be seated. Or not.',
+    'Off it goes.',
   ],
   BIG = [1, 10, 25, 50, 75, 100, 150, 200, 250, 300, 365, 400, 500, 750, 1000];

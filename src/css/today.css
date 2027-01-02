@@ -3,6 +3,7 @@
   padding: env(safe-area-inset-top, 0px) 0 20px;
   border-radius: 0 0 32px 32px;
   background: var(--wall);
+  background-position: 50% 4px, 50% 4px, 0 0;
   position: relative;
 }
 /* more wall above, for when the page is pulled down */
@@ -12,6 +13,7 @@
   inset: auto 0 100%;
   height: 60vh;
   background: var(--wall);
+  background-position: 50% calc(100% + 4px), 50% calc(100% + 4px), 0 0;
 }
 .hero > div {
   max-width: 600px;
@@ -29,6 +31,7 @@
   margin: 2px 0 18px;
 }
 .big .num {
+  flex: none;
   font-size: 92px;
   line-height: 0.85;
   font-weight: 700;
@@ -41,7 +44,7 @@
   line-height: 1.2;
 }
 .big .sub {
-  font-size: 16px;
+  font-size: var(--t-body);
   font-family: inherit;
   margin-top: 4px;
 }
@@ -130,7 +133,7 @@
   width: 100%;
   text-align: left;
   font:
-    15px/1.35 -apple-system,
+    var(--t-sub)/1.35 -apple-system,
     system-ui,
     sans-serif;
   color: var(--soft);
@@ -162,4 +165,10 @@
 }
 .dots5 .on {
   background: var(--poo);
+}
+.wk button {
+  font-family: var(--body);
+}
+.wk i {
+  font-family: var(--f);
 }

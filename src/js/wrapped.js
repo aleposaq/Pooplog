@@ -155,7 +155,7 @@ const { drawWrap, openWrap, stats } = (() => {
     const [m, w] = ONE.filter(x => x[0] <= n).at(-1),
       x = n - m;
     return m === 144
-      ? `A dozen dozen is called a gross. You’re ${x ? x + ' past' : 'at exactly'} one.`
+      ? `A dozen dozen is called a gross. That’s ${x ? `one gross and ${x} more` : 'exactly one'}.`
       : `One for every ${w}${x ? `, with ${x} to spare` : ', exactly'}.`;
   }
 
@@ -326,11 +326,14 @@ const { drawWrap, openWrap, stats } = (() => {
       const c = kinds[sig[0]],
         two = sig.length === 2,
         h = sole ? K[sig[0]].split(' ') : two ? [K[sig[0]], '& ' + K[sig[1]]] : ['Anything', 'goes'],
-        line = sole
-          ? `${c} of ${n}, more than ${c * 2 > n && used > 2 ? 'all the rest put together' : 'any other kind'}.`
-          : two
-            ? `Tied at ${c} each.`
-            : `${cap(word(sig.length))} kinds tied at ${c} each.`;
+        line =
+          used === 1
+            ? `All ${n} of them.`
+            : sole
+              ? `${c} of ${n}, more than ${c * 2 > n && used > 2 ? 'all the rest put together' : 'any other kind'}.`
+              : two
+                ? `Tied at ${c} each.`
+                : `${cap(word(sig.length))} kinds tied at ${c} each.`;
       card(
         'w-sig ask n' + Math.min(3, sig.length),
         PINK,
@@ -385,22 +388,23 @@ const { drawWrap, openWrap, stats } = (() => {
         'w-time ask',
         [MINT, PINK, TEAL, PLUM, MINT][sky],
         `Your bathroom personality${so}: ${h.join(' ')}. ${tie ? 'No single time of day wins.' : `${c} of ${n} in the ${P[q].toLowerCase()}.`}`,
-        `<svg class="w-window" viewBox="0 0 300 330" aria-hidden="true"><defs><clipPath id="wpane"><rect x="20" y="20" width="260" height="260" rx="6"/></clipPath></defs><path d="M12 14h288v282H12z" fill="#0002"/><rect x="4" y="4" width="292" height="292" rx="16" fill="#fff"/><g clip-path="url(#wpane)"><path d="M20 20h260v260H20z" fill="${scene[0]}"/>${scene[1]}${sights}</g><path d="M144 20h12v260h-12zM20 140h260v12H20z" fill="#fff"/><path d="M156 20h4v120h-4zM156 152h4v128h-4zM20 152h124v4H20zM160 152h120v4H160z" fill="#ead7dd"/><rect x="-14" y="290" width="328" height="24" rx="12" fill="#fff"/><path d="M-6 310h312a12 12 0 0 1-8 4H2a12 12 0 0 1-8-4z" fill="#ead7dd"/><use href="#w-duck" x="214" y="234" width="72" height="60"/></svg>${big(h, 76)}${p(tie ? `${cap(list(when.map(i => P[i].toLowerCase())))} tie at ${c} each.` : `${c} of ${n} ${q === 3 ? 'at night' : 'in the ' + P[q].toLowerCase()}, ${q === 2 ? 'between ' : ''}${PT[q].replace(' to ', q === 2 ? ' and ' : ' to ')}.`)}<div class="w-day" role="img" aria-label="${P.map((x, i) => `${x} ${s.part[i]}`).join(', ')}">${Array.from(
-          { length: 24 },
-          (_, i) => (i + 5) % 24,
-        )
-          .map(
-            (x, i) =>
-              `<i class="${when.includes(i < 7 ? 0 : i < 12 ? 1 : i < 17 ? 2 : 3) ? 'hi' : ''}" style="--v:${s.hours[x] / mx}"></i>`,
+        k('Your bathroom personality' + so) +
+          `<svg class="w-window" viewBox="0 0 300 330" aria-hidden="true"><defs><clipPath id="wpane"><rect x="20" y="20" width="260" height="260" rx="6"/></clipPath></defs><path d="M12 14h288v282H12z" fill="#0002"/><rect x="4" y="4" width="292" height="292" rx="16" fill="#fff"/><g clip-path="url(#wpane)"><path d="M20 20h260v260H20z" fill="${scene[0]}"/>${scene[1]}${sights}</g><path d="M144 20h12v260h-12zM20 140h260v12H20z" fill="#fff"/><path d="M156 20h4v120h-4zM156 152h4v128h-4zM20 152h124v4H20zM160 152h120v4H160z" fill="#ead7dd"/><rect x="-14" y="290" width="328" height="24" rx="12" fill="#fff"/><path d="M-6 310h312a12 12 0 0 1-8 4H2a12 12 0 0 1-8-4z" fill="#ead7dd"/><use href="#w-duck" x="214" y="234" width="72" height="60"/></svg>${big(h, 76)}${p(tie ? `${cap(list(when.map(i => P[i].toLowerCase())))} tie at ${c} each.` : `${c} of ${n} ${q === 3 ? 'at night' : 'in the ' + P[q].toLowerCase()}, ${q === 2 ? 'between ' : ''}${PT[q].replace(' to ', q === 2 ? ' and ' : ' to ')}.`)}<div class="w-day" role="img" aria-label="${P.map((x, i) => `${x} ${s.part[i]}`).join(', ')}">${Array.from(
+            { length: 24 },
+            (_, i) => (i + 5) % 24,
           )
-          .join('')}${[
-          [0, 5],
-          [7, 12],
-          [12, 17],
-          [17, 22],
-        ]
-          .map(([x, h2]) => `<em style="left:${(x / 24) * 100}%">${hr(h2)}</em>`)
-          .join('')}</div>`,
+            .map(
+              (x, i) =>
+                `<i class="${when.includes(i < 7 ? 0 : i < 12 ? 1 : i < 17 ? 2 : 3) ? 'hi' : ''}" style="--v:${s.hours[x] / mx}"></i>`,
+            )
+            .join('')}${[
+            [0, 5],
+            [7, 12],
+            [12, 17],
+            [17, 22],
+          ]
+            .map(([x, h2]) => `<em style="left:${(x / 24) * 100}%">${hr(h2)}</em>`)
+            .join('')}</div>`,
       );
     };
     const ducks = () => {
@@ -408,8 +412,8 @@ const { drawWrap, openWrap, stats } = (() => {
         r = s.long.at(-1),
         has = new Set(rows.map(x => x.d));
       let real = N;
-      for (let d = D(r.from); has.has(day((d = add(d, -1))));) real++;
-      for (let d = D(r.to); has.has(day((d = add(d, 1))));) real++;
+      for (let d = D(r.from); has.has(day((d = add(d, -1)))); ) real++;
+      for (let d = D(r.to); has.has(day((d = add(d, 1)))); ) real++;
       let per = N,
         size = 0;
       // the biggest ducks that fit, without leaving one or two behind on the last row
@@ -669,7 +673,7 @@ const { drawWrap, openWrap, stats } = (() => {
     x.rotate(-0.12);
     x.drawImage(art, -210, -170, 420, 294);
     x.restore();
-    say('Poop Log Wrapped', 90, 1838, 54, INK, 700, 'left');
+    say('Poop log Wrapped', 90, 1838, 54, INK, 700, 'left');
     return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(Error('no image'))), 'image/png'));
   }
   const slug = s =>
@@ -1001,12 +1005,14 @@ const { drawWrap, openWrap, stats } = (() => {
         len = dd(day(g[0]), day(g[1])),
         i = dd(day(g[0]), td) + 1;
       b.setAttribute('aria-label', `This ${t}: ${poops(c)} so far. Day ${i} of ${len}.`);
-      b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" class="bed"/><circle cx="50" cy="50" r="41" class="run" pathLength="100" stroke-dasharray="${((i / len) * 100).toFixed(1)} 100" transform="rotate(-90 50 50)"/><text x="50" y="50" dy=".35em" ${c > 999 ? 'class="sm"' : ''}>${c}</text></svg><b>This ${t}</b><small>Day ${i} of ${len}</small>`;
+      b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" class="bed"/><circle cx="50" cy="50" r="41" class="run" pathLength="100" stroke-dasharray="${((i / len) * 100).toFixed(1)} 100" transform="rotate(-90 50 50)"/><text x="50" y="50" dy=".35em" ${c > 99 ? `class="${c > 999 ? 'sm' : 'md'}"` : ''}>${c}</text></svg><b>This ${t}</b><small>Day ${i} of ${len}</small>`;
     });
+    const soon = `<h2 class="w-t">Your shelf</h2><div class="w-case w-soon"><span class="w-roll" aria-hidden="true" style="--w:${WRAPS[1][0]};--w2:${WRAPS[1][1]}"><svg viewBox="0 0 72 88"><use href="#w-wrapd"/></svg></span><p>Your first one lands on Sunday.</p></div>`;
     if (!days.length) {
       $('wready').innerHTML = '';
       $('past').innerHTML =
-        '<div class="w-case bare"><div class="w-board"></div></div><p class="note">Every finished week, month and year gets its own Wrapped. They collect on this shelf.</p>';
+        soon +
+        '<p class="note">Every finished week, month and year gets its own Wrapped. They collect on this shelf.</p>';
       return;
     }
     const fresh1 = ['year', 'month', 'week']
@@ -1015,7 +1021,7 @@ const { drawWrap, openWrap, stats } = (() => {
     $('wready').innerHTML = fresh1
       .map(
         ([t, g], i) =>
-          `<button class="w-new ${i ? 'sm' : ''}" data-pw="${t}" data-at="${day(g[0])}" style="--w:${WRAPS[t === 'year' ? 2 : t === 'month' ? 0 : 1][0]};--w2:${WRAPS[t === 'year' ? 2 : t === 'month' ? 0 : 1][1]}"><span><small>Ready to open</small><b>${t === 'week' ? 'Last week' : name(t, g)}</b><em>Unwrap it</em></span><svg viewBox="0 0 72 88" aria-hidden="true"><use href="#w-wrapd"/></svg></button>`,
+          `<button class="w-new ${i ? 'sm' : ''}" data-pw="${t}" data-at="${day(g[0])}" style="--w:${WRAPS[t === 'year' ? 2 : t === 'month' ? 0 : 1][0]};--w2:${WRAPS[t === 'year' ? 2 : t === 'month' ? 0 : 1][1]}"><span><small>${i ? 'New' : 'Ready to open'}</small><b>${t === 'week' ? 'Last week' : name(t, g)}</b><em>Unwrap it</em></span><svg viewBox="0 0 72 88" aria-hidden="true"><use href="#w-wrapd"/></svg></button>`,
       )
       .join('');
     const thisWeek = day(range('week', now)[0]),
@@ -1049,7 +1055,7 @@ const { drawWrap, openWrap, stats } = (() => {
               })
               .join('')}</div>`;
           })
-          .join('') || '<p class="note">Finished weeks, months and years will collect here.</p>';
+          .join('') || soon + '<p class="note">Until then, tap a ring to see how it’s going.</p>';
     const sc = document.querySelector('.w-weeks');
     if (sc) sc.scrollLeft = kept;
   }

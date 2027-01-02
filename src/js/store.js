@@ -85,7 +85,9 @@ const store = {
 
   meta() {
     const m = unjson(localStorage.getItem(META));
-    return m && Number.isFinite(m.r) && Array.isArray(m.past) ? { ...m, x: isObj(m.x) ? m.x : {} } : { r: 0, h: '', past: [], x: {} };
+    return m && Number.isFinite(m.r) && Array.isArray(m.past)
+      ? { ...m, x: isObj(m.x) ? m.x : {} }
+      : { r: 0, h: '', past: [], x: {} };
   },
   note(m) {
     // If this fails the fingerprint is out of date, which reads as "the log wins". Safe either way.
@@ -195,7 +197,18 @@ const store = {
         const meta = this.meta();
         if (!c || c.r !== meta.r || c.h !== meta.h) {
           const gone = { ...Object.fromEntries((c?.gone || []).map(i => [i, 1])), ...meta.x };
-          kv.put({ r: meta.r, h: meta.h, text: s, at: Date.now(), gone: Object.keys(gone).filter(i => gone[i]).slice(-2000) }, 'now');
+          kv.put(
+            {
+              r: meta.r,
+              h: meta.h,
+              text: s,
+              at: Date.now(),
+              gone: Object.keys(gone)
+                .filter(i => gone[i])
+                .slice(-2000),
+            },
+            'now',
+          );
         }
         sent = meta.r;
       });
@@ -234,7 +247,8 @@ const store = {
       if (s !== null || Object.keys(m).length)
         this.save(m, meta); // on failure both copies stay as they are
       else this.note(meta);
-      if (lost && Object.keys(copy).length) pref.set('mended', JSON.stringify({ n: Object.keys(m).length, whole: c.r >= lost.r }));
+      if (lost && Object.keys(copy).length)
+        pref.set('mended', JSON.stringify({ n: Object.keys(m).length, whole: c.r >= lost.r }));
     } else if (lost) {
       meta.r++;
       meta.h = h;
@@ -269,7 +283,9 @@ const store = {
       if (slow) await Promise.race([this.settle(), wait(2500)]);
       this.read();
     } catch {
-      return bad('This browser is blocking storage, so nothing can be saved. Check that private browsing is off and cookies are allowed.');
+      return bad(
+        'This browser is blocking storage, so nothing can be saved. Check that private browsing is off and cookies are allowed.',
+      );
     }
     this.up = true;
     this.tell();
@@ -318,11 +334,23 @@ const store = {
     return b;
   },
   empty() {
-    const s = localStorage.getItem(KEY) ?? '{}';
-    localStorage.setItem(BIN, JSON.stringify({ at: Date.now(), n: Object.keys(this.read()).length, text: s }));
+    const now = this.read(),
+      was = localStorage.getItem(BIN),
+      b = this.bin(),
+      all = { ...(b ? unjson(b.text) : {}), ...now }; // what was deleted before stays recoverable too
+    localStorage.setItem(
+      BIN,
+      JSON.stringify({ at: Date.now(), n: Object.keys(all).length, text: JSON.stringify(all) }),
+    );
     this.put(m => {
       for (const i in m) delete m[i];
     });
+    return () => {
+      this.put(m => {
+        for (const i in now) if (!hasKey(m, i)) m[i] = now[i];
+      });
+      b ? localStorage.setItem(BIN, was) : localStorage.removeItem(BIN);
+    };
   },
   refill() {
     const b = this.bin();
@@ -342,7 +370,8 @@ const store = {
   burn() {
     [BIN, ...Object.keys(localStorage).filter(k => k.startsWith(HURT))].forEach(k => localStorage.removeItem(k));
     spareJob(kv => {
-      kv.getAllKeys().onsuccess = e => e.target.result.filter(k => String(k).startsWith('damaged-')).forEach(k => kv.delete(k));
+      kv.getAllKeys().onsuccess = e =>
+        e.target.result.filter(k => String(k).startsWith('damaged-')).forEach(k => kv.delete(k));
     }).catch(() => {});
   },
 };

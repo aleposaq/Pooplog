@@ -203,6 +203,12 @@ const five = { a1: E(1), a2: E(2, 3, { f: 'easy' }), a3: E(3, 5, { n: 'Coffee' }
     await q.evaluate(() => T.store.set('a1', { d: '2026-12-01', t: '08:00', k: 1 })); ok('old format', await offer(q, { a1: E(1), zz: E(2, 3, { f: 'easy' }), n1: E(9), n2: E(9, 5) }), /2 new 2 already here.*1 entry has changed here/);
     await q.click('#rgo'); await q.waitForTimeout(400); const m = await log(q); ok('merged', [Object.keys(m).length, m.a1.k, 'zz' in m], [7, 1, false]); await q.click('#toast button'); ok('undo', (await ids(q)).length, 5); ok('undo keeps the rest', (await log(q)).a1.k, 1); await e.close();
   });
+  await test('deleting everything twice loses nothing', async () => {
+    const [c, p] = await start(five), wipe = async () => { await p.click('#gear'); await p.click('#s4'); await p.click('#s5'); await p.waitForTimeout(900); };
+    await wipe(); ok('gone', await log(p), {}); await p.evaluate(() => T.store.set('later', { d: '2026-12-09', t: '09:00', k: 2 })); await wipe(); ok('gone again', await log(p), {});
+    await p.click('#toast button'); await p.waitForTimeout(300); ok('undo brings back only the last lot', Object.keys(await log(p)), ['later']);
+    await p.click('#gear'); await p.click('[data-do=refill]'); await p.waitForTimeout(900); ok('the first lot is still there to bring back', Object.keys(await log(p)).sort(), ['a1', 'a2', 'a3', 'a4', 'a5', 'later']); await c.close();
+  });
   await test('bad files are refused in plain words', async () => {
     const c = await ctx(), p = await page(c); await settled(p);
     for (const [x, want] of [['hello', /isn’t a Poop log backup/], [[1, 2], /isn’t a Poop log backup/], [{ a: 1 }, /isn’t a Poop log backup/], [JSON.stringify({ app: 'poop-log', format: 2, entries: five }).slice(0, 150), /cut off or damaged/], [{ app: 'poop-log', format: 3, entries: {} }, /newer version/], [{ app: 'poop-log', format: 2, entries: {} }, /empty/]]) ok(String(want), await offer(p, x), want);
@@ -221,7 +227,7 @@ const five = { a1: E(1), a2: E(2, 3, { f: 'easy' }), a3: E(3, 5, { n: 'Coffee' }
 
   /* first run */
   await test('first run', async () => {
-    let c = await ctx({ ua: 'safari', wel: false }), p = await page(c); await p.waitForSelector('#hi[open]'); ok('in Safari', await T(p, '#hi'), /Home Screen.*Share.*Add to Home Screen.*Open as Web App/); await p.click('[data-hi=later]'); await p.waitForTimeout(400); ok('closes', await p.$eval('#hi', d => d.open), false); ok('card stays', await T(p, '#cards'), /Home Screen first/); await p.reload(); await p.waitForTimeout(400); ok('once', await p.$eval('#hi', d => d.open), false); await c.close();
+    let c = await ctx({ ua: 'safari', wel: false }), p = await page(c); await p.waitForSelector('#hi[open]'); ok('in Safari', await T(p, '#hi'), /Home Screen.*Share.*Add to Home Screen.*Open as Web App/); await p.click('[data-hi=later]'); await p.waitForTimeout(400); ok('closes', await p.$eval('#hi', d => d.open), false); ok('card stays', await T(p, '#cards'), /Add Poop log to your Home Screen/); await p.reload(); await p.waitForTimeout(400); ok('once', await p.$eval('#hi', d => d.open), false); await c.close();
     c = await ctx({ ua: 'app', app: true, wel: false }); p = await page(c); await p.waitForSelector('#hi[open]'); ok('in the app', await T(p, '#hi'), /Ready when you are.*Start logging.*I have a backup/); ok('no install card', await T(p, '#cards'), '');
     await p.setInputFiles('#file', file(five)); await p.click('#rgo'); await p.waitForTimeout(700); ok('backup from the welcome', (await ids(p)).length, 5); ok('welcome is done', await p.$eval('#hi', d => d.open), false); await c.close();
     c = await ctx({ ua: 'app', app: true, wel: false }); p = await page(c); await p.click('[data-hi=start]'); await p.waitForTimeout(400); ok('remembered', await ls(p, 'pl-welcomed'), '1'); await c.close();

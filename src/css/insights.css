@@ -20,12 +20,12 @@
   padding-top: 6px;
 }
 .tips b {
-  font: 600 18px/1.25 var(--f);
+  font: 600 var(--t-h3)/1.25 var(--f);
   display: block;
 }
 .tips span {
   color: var(--soft);
-  font-size: 15px;
+  font-size: var(--t-sub);
   display: block;
   text-wrap: pretty;
 }
@@ -54,10 +54,10 @@
 }
 .i-pg b {
   display: block;
-  font: 600 17px/1.25 var(--f);
+  font: 600 var(--t-lg)/1.25 var(--f);
 }
 .i-pg span {
-  font-size: 14px;
+  font-size: var(--t-sm);
   color: var(--soft);
 }
 .i-pg button {
@@ -101,11 +101,11 @@
   margin-bottom: 0;
 }
 .i-vs span {
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--soft);
 }
 .i-vs b {
-  font: 600 17px/1.3 var(--f);
+  font: 600 var(--t-lg)/1.3 var(--f);
 }
 .i-vs i {
   grid-column: 1/-1;
@@ -136,19 +136,6 @@
 .i-lead .tips:last-child li:last-child {
   padding-bottom: 0;
 }
-.i-mt {
-  height: 8px;
-  border-radius: 8px;
-  background: var(--well);
-  overflow: hidden;
-  margin-top: 14px;
-}
-.i-mt i {
-  display: block;
-  height: 100%;
-  background: var(--c2);
-  border-radius: 8px;
-}
 /* the headline of a chart. While a finger is on the chart it shows that value in the same place, so nothing moves. */
 .i-ro {
   display: grid;
@@ -165,7 +152,7 @@
 }
 .i-big {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--t-body);
   line-height: 1.2;
 }
 .i-big .num {
@@ -174,7 +161,7 @@
   line-height: 1.2;
 }
 .i-big span {
-  font: 500 17px var(--f);
+  font: 500 var(--t-lg) var(--f);
 }
 /* bars */
 .i-plot {
@@ -311,7 +298,7 @@
   align-items: center;
   gap: 6px;
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: var(--t-sm);
   color: var(--soft);
 }
 .i-key i {
@@ -332,13 +319,13 @@
 }
 .i-st b {
   display: block;
-  font-size: 20px;
+  font-size: var(--t-h2);
   font-weight: 600;
   line-height: 1.2;
 }
 .i-st span {
   display: block;
-  font-size: 14px;
+  font-size: var(--t-sm);
   line-height: 1.25;
   color: var(--soft);
 }
@@ -488,7 +475,7 @@
   list-style: none;
   margin: 10px 0 0;
   padding: 0;
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
 .i-lg span {
   color: var(--soft);
@@ -536,7 +523,7 @@
   align-items: center;
   gap: 8px;
   min-height: 36px;
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
 .i-kinds svg {
   width: 40px;
@@ -579,7 +566,7 @@
 }
 #ins .i-mx thead th {
   text-align: center;
-  font-size: 14px;
+  font-size: var(--t-sm);
   color: var(--soft);
   padding-bottom: 2px;
 }
@@ -592,7 +579,7 @@
   place-items: center;
   height: 46px;
   border-radius: 10px;
-  font: 600 17px var(--f);
+  font: 600 var(--t-lg) var(--f);
   background: color-mix(in srgb, var(--c2) var(--p, 0%), var(--card));
   box-shadow: inset 0 0 0 1px var(--line);
 }
@@ -604,7 +591,7 @@
 }
 .i-mx small {
   display: block;
-  font-size: 13px;
+  font-size: var(--t-xs);
   color: var(--soft);
 }
 #ins .i-mx thead td {
@@ -618,7 +605,7 @@
   margin-right: 6px;
 }
 #ins h3 {
-  font-size: 17px;
+  font-size: var(--t-lg);
   font-weight: 600;
   margin: 20px 0 0;
 }
@@ -629,21 +616,12 @@
   overflow-wrap: anywhere;
 }
 .i-nt small {
-  font: 400 14px var(--f);
+  font: 400 var(--t-sm) var(--f);
   color: var(--soft);
-}
-.i-same {
-  margin-top: 8px;
-  overflow-wrap: anywhere;
-}
-.i-nt + .i-same {
-  border-top: 1px solid var(--line);
-  margin: 0;
-  padding-top: 12px;
 }
 .i-fine {
   margin: 14px 0 0;
-  font-size: 14px;
+  font-size: var(--t-sm);
   color: var(--soft);
 }
 .i-rec {
@@ -655,11 +633,11 @@
 /* tables */
 #ins details {
   margin: 6px 0 -10px;
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
 #ins summary {
   color: var(--teal);
-  font: 500 15px var(--f);
+  font: 500 var(--t-sub) var(--f);
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -709,7 +687,7 @@
 }
 #ins .i-t8 {
   table-layout: fixed;
-  font-size: 14px;
+  font-size: var(--t-sm);
 }
 #ins .i-t8 th:first-child {
   width: 104px;
@@ -727,7 +705,7 @@
     justify-content: space-between;
   }
   #ins .i-t8 {
-    font-size: 13px;
+    font-size: var(--t-xs);
   }
   #ins .i-t8 th:first-child {
     width: 88px;
@@ -736,13 +714,13 @@
     width: 82px;
   }
   #ins .i-mx thead th {
-    font-size: 13px;
+    font-size: var(--t-xs);
   }
   .i-big .num {
     font-size: 28px;
   }
   .i-big span {
-    font-size: 16px;
+    font-size: var(--t-body);
   }
   .i-kinds li {
     grid-template-columns: 36px 88px minmax(0, 1fr) 32px;

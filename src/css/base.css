@@ -218,6 +218,7 @@ button {
   outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
+h1:focus,
 h2:focus {
   outline: 0;
 }
@@ -228,23 +229,13 @@ h2:focus {
     max(16px, env(safe-area-inset-left, 0px));
 }
 /* A new tab arrives as its parts, one just behind the other. go() holds the class for 300 ms, so all of this fits in that. */
-.tab.go > :not(.hero),
-.tab.go > .hero > div {
-  animation: tabin 0.21s var(--out) both;
-}
-.tab.go > :nth-child(2) {
-  animation-delay: 0.03s;
-}
-.tab.go > :nth-child(3) {
-  animation-delay: 0.055s;
-}
-.tab.go > :nth-child(n + 4) {
-  animation-delay: 0.08s;
+.tab.go > :not(.hero, .w-hero, .ttl, .seg) {
+  animation: tabin 0.16s var(--out) both;
 }
 @keyframes tabin {
   from {
-    opacity: 0;
-    transform: translateY(10px);
+    opacity: 0.6;
+    transform: translateY(6px);
   }
 }
 .ttl {
@@ -424,6 +415,9 @@ h2:focus {
 .none {
   text-align: center;
   padding: 14px 8px 4px;
+}
+.cd.none {
+  padding: 18px 18px 22px;
 }
 .none svg {
   width: 132px;
@@ -831,9 +825,10 @@ li.out {
   margin: 20px 0 8px;
 }
 .sheet h3 small {
+  font-family: var(--body);
   font-weight: 400;
   color: var(--soft);
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
 #toast {
   position: fixed;
@@ -894,5 +889,24 @@ li.out {
   *::backdrop {
     animation: none !important;
     transition: none !important;
+  }
+}
+/* sheet headers line up with what is under them, and show when something has slid beneath */
+.grab .lk {
+  margin-right: -10px;
+}
+@supports (animation-timeline: scroll()) {
+  .grab {
+    animation: slid linear both;
+    animation-timeline: scroll(nearest);
+    animation-range: 0 12px;
+  }
+}
+@keyframes slid {
+  from {
+    box-shadow: 0 1px 0 transparent;
+  }
+  to {
+    box-shadow: 0 1px 0 var(--line);
   }
 }

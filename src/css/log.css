@@ -94,6 +94,7 @@ html.lock {
   place-items: center;
   background: var(--teal);
   color: var(--on);
+  box-shadow: inset 0 -4px 0 var(--teal2);
   transition: opacity 0.12s 0.1s;
   opacity: 0;
 }
@@ -143,6 +144,7 @@ html.lock {
 /* choices */
 .kinds {
   display: grid;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
@@ -150,7 +152,7 @@ html.lock {
   background: var(--well);
   padding: 6px 2px 8px;
   border: 3px solid transparent;
-  font-size: 14px;
+  font-size: var(--t-sm);
   font-weight: 500;
   line-height: 1.15;
   display: flex;
@@ -237,7 +239,7 @@ html.lock {
   padding: 0 4px;
 }
 label {
-  font-size: 14px;
+  font-size: var(--t-sm);
   color: var(--soft);
 }
 #log h3 label {
@@ -281,7 +283,7 @@ textarea::placeholder {
   color: var(--red);
   font-weight: 600;
   text-align: center;
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
 #err:not(:empty) {
   margin-bottom: 8px;
@@ -312,13 +314,18 @@ textarea::placeholder {
   transition: background-color 0.25s;
   -webkit-touch-callout: none;
 }
+/* these light up whole, so the shared press mark is only used to draw the line between two */
+.ents .rw::before {
+  content: none;
+}
 .ents li + li .rw::before {
   content: '';
-  position: absolute;
-  top: 0;
-  left: 80px;
-  right: 0;
+  inset: 0 0 auto 80px;
+  border-radius: 0;
   border-top: 1px solid var(--line);
+  background: none;
+  opacity: 1;
+  transition: none;
 }
 .ents .rw:active {
   transform: none;
@@ -343,7 +350,7 @@ textarea::placeholder {
   background: light-dark(#b3261e, #c4362c);
   color: #fff;
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--t-body);
   display: flex;
   justify-content: flex-end;
   align-items: stretch;
@@ -374,7 +381,7 @@ textarea::placeholder {
 }
 @media (max-width: 350px) {
   .kind {
-    font-size: 13px;
+    font-size: var(--t-xs);
   }
   .pick input:not([type='file']) {
     font-size: 16px;

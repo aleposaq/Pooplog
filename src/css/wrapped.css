@@ -349,7 +349,7 @@ html.lock {
   z-index: 1;
 }
 .w-rolls .later b {
-  opacity: 0.45;
+  opacity: 0.8;
 }
 .w-clip {
   overflow: hidden;
@@ -890,6 +890,7 @@ html.lock {
   font-size: max(16px, 19 * var(--u));
 }
 #wshare {
+  box-shadow: inset 0 -3px 0 #05474c;
   background: #08696f;
   color: #fff;
   min-height: max(48px, 56 * var(--u));
@@ -1168,10 +1169,8 @@ html.lock {
   margin: calc(-1 * env(safe-area-inset-top, 0px)) calc(50% - 50vw) 16px;
   padding: env(safe-area-inset-top, 0px) 0 20px;
   border-radius: 0 0 32px 32px;
-  background:
-    linear-gradient(var(--grout) 2px, transparent 2px) 50% 0/52px 52px,
-    linear-gradient(90deg, var(--grout) 2px, transparent 2px) 50% 0/52px 52px,
-    var(--tile);
+  background: var(--wall);
+  background-position: 50% calc(100% + 29px), 50% 0, 0 0;
 }
 .w-hero > div {
   max-width: 600px;
@@ -1224,11 +1223,13 @@ html.lock {
   width: 100%;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   text-align: left;
-  color: #3a1d14;
-  background: light-dark(#fff, #fdeaee);
-  border-radius: 28px;
-  padding: 18px 20px 18px 22px;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 2px 0 var(--edge);
+  border-radius: 24px;
+  padding: 18px 20px;
   overflow: hidden;
 }
 .w-new svg {
@@ -1238,9 +1239,8 @@ html.lock {
 }
 .w-new small {
   display: block;
-  font-size: 15px;
-  font-weight: 500;
-  color: #74503f;
+  font: 400 var(--t-sub) var(--body);
+  color: var(--soft);
 }
 .w-new b {
   display: block;
@@ -1253,21 +1253,22 @@ html.lock {
   display: inline-block;
   font-style: normal;
   font-weight: 600;
-  font-size: 16px;
-  color: #fff;
-  background: #08696f;
+  font-size: var(--t-body);
+  color: var(--on);
+  background: var(--teal);
+  box-shadow: inset 0 -3px 0 var(--teal2);
   border-radius: 14px;
-  padding: 8px 16px;
+  padding: 9px 16px 11px;
 }
 .w-new.sm {
-  padding: 12px 12px 12px 16px;
-  border-radius: 22px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 20px;
 }
 .w-new.sm svg {
   width: 46px;
 }
 .w-new.sm small {
-  font-size: 14px;
+  font-size: var(--t-sm);
 }
 .w-new.sm b {
   font-size: 19px;
@@ -1360,4 +1361,44 @@ html.lock {
   font-weight: 500;
   line-height: 1;
   margin-top: 18px;
+}
+.w-rings text.md {
+  font-size: 31px;
+}
+.w-rings small {
+  font-family: var(--body);
+}
+.w-rings b::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 0 2px 5px;
+  border: solid;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+/* the shelf runs off both sides of the screen */
+.w-weeks {
+  margin-inline: calc(50% - min(50vw, 316px));
+  padding-inline: calc(min(50vw, 316px) - 50% + 8px);
+  border-radius: 0;
+}
+.w-weeks .w-roll {
+  outline-offset: -3px;
+}
+.w-soon .w-roll {
+  opacity: 0.55;
+}
+.w-soon p {
+  grid-column: span 3;
+  align-self: start;
+  height: 96px;
+  margin: 0 0 0 8px;
+  display: flex;
+  align-items: center;
+  font: 600 var(--t-lg) var(--f);
+}
+.w-soon .w-roll {
+  padding-bottom: 27px;
 }

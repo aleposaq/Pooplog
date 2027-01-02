@@ -93,6 +93,15 @@ async function start() {
   await store.open(
     q => {
       rows = q.filter(good);
+      if (
+        !ready &&
+        rows.length &&
+        dd(
+          rows.reduce((m, r) => (r.d < m ? r.d : m), '9999'),
+          day(new Date()),
+        ) < 8
+      )
+        span = 7; // a new log fills a week first
       ready = true;
       down = '';
       render();

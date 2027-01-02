@@ -1,5 +1,6 @@
 /* keeps its place when hidden, so the page does not shift between months */
 #jump {
+  margin-block: -4px;
   margin-right: -6px;
 }
 #jump[hidden] {
@@ -30,7 +31,7 @@
   stroke-linejoin: round;
 }
 #month {
-  font-size: 20px;
+  font-size: var(--t-h2);
   font-weight: 600;
   padding: 0 10px;
   display: flex;
@@ -118,6 +119,14 @@
   background: var(--poo);
   color: light-dark(#fff, #241008);
 }
+.day {
+  position: relative;
+}
+.day::after {
+  content: '';
+  position: absolute;
+  inset: -2.5px; /* a finger gets the gaps too */
+}
 .day.now {
   box-shadow: 0 0 0 2px var(--teal);
 }
@@ -129,7 +138,7 @@ button.day {
 button.day:disabled {
   background: none;
   color: var(--soft);
-  opacity: 0.55;
+  opacity: 0.85;
   cursor: default;
 }
 .day.sel {
@@ -173,7 +182,7 @@ button.day:disabled {
 }
 #msum {
   text-align: center;
-  font-size: 14px;
+  font-size: var(--t-sm);
   margin: 8px 0 -6px;
 }
 #msum:empty {
@@ -204,15 +213,14 @@ button.day:disabled {
 #hlist .dh .lk {
   min-height: 44px;
   margin: -12px -8px -12px 0;
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
-#hlist .cd {
+#hlist .cd:not(.none) {
   margin-bottom: 6px;
   padding-block: 4px;
 }
 #hlist .none {
   margin-top: 14px;
-  padding: 14px 18px;
 }
 #hlist .ents .sub {
   padding: 12px 0;
@@ -225,7 +233,7 @@ button.day:disabled {
   min-height: 52px;
   padding: 0;
   color: var(--teal);
-  font-size: 16px;
+  font-size: var(--t-body);
   font-weight: 600;
 }
 .addday svg {

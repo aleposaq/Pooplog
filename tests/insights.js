@@ -176,7 +176,7 @@ const inPage = () => {
   await show(p, log2(await pattern(120, (i, w, R) => [['08:00', i % 4 ? 4 : 6, i % 4 ? 'easy' : 'urgent', i % 4 ? (i % 9 ? '' : 'Travel') : ['Hot <img src=x onerror=window.pwned=1> sauce', 'hot sauce!', 'Hot sauces'][(i / 4) % 3]], ...(i % 3 ? [['18:00', 3, '']] : [])])), 30);
   const goes = await text(p, '.i-nt');
   ok('a word that goes with loose ones', goes, /“(hot sauce|hot|sauce)” \d+ times All were loose\. Without it, none\./);
-  ok('a word that makes no difference', await text(p, '.i-same'), /^No clear difference with .*“travel” \(\d+( times)?\)/);
+  ok('a word that makes no difference is not mentioned', /travel/i.test(await text(p, '#iall')), false);
   ok('feelings by consistency', await text(p, '.i-mx'), /Firm 0 noted – – – Typical \d+ noted 100% 0% 0% Loose \d+ noted 0% 0% 100%/);
   await show(p, log2(await pattern(120, () => [['08:00', 4, '', '<img/src=x/onerror=window.pwned=1> zebra<b>crossing']])), 30);
   ok('notes stay text', await p.evaluate(() => [!!window.pwned, document.querySelectorAll('#ins img, #ins .i-nt b b').length]), [false, 0]);

@@ -46,7 +46,7 @@ function drawToday() {
   setHTML(
     $('tease'),
     tip
-      ? `<div class="cd"><p class="sub">From your last 30 days</p><ul class="tips"><li><b>${tip[0]}</b><span>${tip[1]}</span></li></ul><button class="lk" style="padding:0" data-go="ins">See all insights</button></div>`
+      ? `<div class="cd"><p class="sub">From your last 30 days</p><ul class="tips"><li><b>${tip[0]}</b><span>${tip[1]}</span></li></ul><button class="lk" style="padding:0;margin-bottom:-12px" data-go="ins">See all insights</button></div>`
       : '',
   );
   // With nothing logged yet, setting up comes before anything else. Later it can wait its turn.
@@ -89,7 +89,7 @@ function drawStats(td, N) {
     $('tstats'),
     `<div class="tiles">${[
       [s, 'day streak'],
-      [num(a.avg), `a day, last ${w === 1 ? 'day' : w + ' days'}`],
+      [rate(a.avg), w < 2 ? 'a day so far' : `a day, last ${w} days`],
       [rows.filter(r => r.d.startsWith(y)).length, 'in ' + y],
     ]
       .map(([v, l]) => `<div class="tile"><b class="num">${v}</b><span>${l}</span></div>`)
@@ -121,7 +121,10 @@ function tick() {
     if (sel === was) sel = '';
   }
   if (cur === 'today' || was !== tickDay) render();
-  if ($('log').open) form();
+  if ($('log').open) {
+    $('wt').ariaLive = 'off';
+    form();
+  }
 }
 document.addEventListener('visibilitychange', tick);
 addEventListener('pageshow', tick);

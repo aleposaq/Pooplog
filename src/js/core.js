@@ -30,6 +30,7 @@ const D = (d, t) => {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
   num = (x, n = 1) => x.toFixed(n).replace(/\.0+$/, ''),
+  rate = x => (x > 0 && num(x) === '0' ? '&lt;0.1' : num(x)), // for HTML
   pct = x => Math.round(x * 100) + '%';
 const pref = {
   get(k, d) {
@@ -252,7 +253,7 @@ function glide(fn) {
 }
 /* toast */
 let tt = 0;
-function toast(t, fn, label = 'Undo') {
+function toast(t, fn, label = 'Undo', ms = fn ? 6500 : Math.max(3200, t.length * 70)) {
   clearTimeout(tt);
   const d = document.createElement('div');
   d.id = 'toast';
@@ -268,7 +269,9 @@ function toast(t, fn, label = 'Undo') {
     b.textContent = label;
     b.onclick = () => {
       clearTimeout(tt);
+      const had = d.contains(document.activeElement);
       d.remove();
+      if (had) refocus(null);
       fn();
     };
     d.append(b);
@@ -280,11 +283,16 @@ function toast(t, fn, label = 'Undo') {
     d.popover = 'manual';
     d.showPopover();
   }
-  tt = setTimeout(away, fn ? 6500 : 3200);
+  const wait = () => (clearTimeout(tt), (tt = setTimeout(away, ms)));
+  // It never leaves while someone is on its button.
+  d.addEventListener('focusin', () => clearTimeout(tt));
+  d.addEventListener('focusout', () => d.isConnected && wait());
+  wait();
 }
+const unsaved = () => `That didn’t save. Try again, or free up some space on this ${HOME.device}.`;
 const oops = () => {
   feedback.warn();
-  toast('That didn’t save. Try again.');
+  toast(unsaved());
 };
 /* focus: Safari does not focus a button when it is tapped, so remember what was tapped */
 let lastTap = null,
@@ -600,7 +608,16 @@ function go(t, top) {
     .querySelectorAll('.tb [data-t]')
     .forEach(b => (b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   render();
-  if (!same) once($('t-' + t), 'go', 300);
+  if (!same) {
+    const tab = $('t-' + t);
+    once(tab, 'go', 300);
+    // Sent here from inside another tab: start at the top, where the title says where this is.
+    if (lastTap && !lastTap.getClientRects().length && lastTap.closest('.tab')) {
+      const h = tab.querySelector('h1');
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true, focusVisible: false });
+    }
+  }
   // Tapping the tab you are on goes to its top, and from there back to now.
   if (same && t === 'hist' && !top && scrollY < 5 && !$('jump').hidden) $('jump').click();
   scrollTo({ top: same || top ? 0 : scrollAt[t] || 0, behavior: same && !calm() ? 'smooth' : 'instant' });
