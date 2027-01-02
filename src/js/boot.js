@@ -10,7 +10,8 @@ const update = {
   ready: false, // a new build is downloaded and waiting
   behind: false, // the new build is in charge, and this page is the old one
   at: Date.now(),
-  free: () => !hold && !busy && !document.querySelector('dialog[open]:not(.bye)'),
+  // An offer to undo or reopen is unfinished business too
+  free: () => !hold && !busy && !document.querySelector('dialog[open]:not(.bye), #toast:not(.bye) button'),
   early: () => performance.now() < 1500 && !(navigator.userActivation?.hasBeenActive ?? true),
   found(w) {
     if (!navigator.serviceWorker.controller) return; // the very first install is not an update
@@ -37,7 +38,13 @@ const update = {
   async watch() {
     const sw = navigator.serviceWorker;
     sw.addEventListener('message', e => {
-      if (!e.data || !e.data.build || e.data.build === BUILD) return;
+      if (!e.data || !e.data.build) return;
+      if (e.data.build === BUILD) {
+        // This page is already the new one: nothing left to restart for
+        this.ready = this.behind = false;
+        if ($('sets').open && shownSet === 'main') drawSets();
+        return;
+      }
       this.ready = this.behind = true;
       this.asked ? this.reload() : this.maybe();
     });

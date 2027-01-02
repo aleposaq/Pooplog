@@ -7,7 +7,7 @@ A private bathroom log that one person uses daily as a Home Screen app on an iPh
 - `python3 tools/build.py` writes `dist/` for testing. Only `--release` touches the root `index.html`.
 - `--release` also writes the root `sw.js` from `src/sw.js`. Run it after **any** change that ships, root icons, fonts and manifest included: the service worker checks every file's fingerprint and phones refuse a mismatched build.
 - `node tools/launch.js` redraws the launch screens when the art or tile changes.
-- `node tests/smoke.js [shotsDir]` runs the main flows on `dist/` and saves screenshots. `tests/logging.js`, `insights.js`, `wrapped.js` and `platform.js` cover each area. All must pass. `tests/look.js` saves a tour of the screens.
+- `node tests/smoke.js [shotsDir]` runs the main flows on `dist/` and saves screenshots. `tests/logging.js`, `insights.js`, `wrapped.js` and `platform.js` cover each area. All must pass. After each release, add its commit and cache name to `DEPLOYED` in `tests/platform.js` if it changed `sw.js` by hand. `tests/look.js` saves a tour of the screens.
 
 ## Data (do not break)
 `localStorage['poop-log-v1']` holds `{id: {d:'YYYY-MM-DD', t:'HH:MM', k:1..7, f?:'easy'|'strained'|'urgent', n?:note up to 140}}`. Real entries exist in this format. Preferences use `pref` (`pl-*` keys). `rows` is the loaded array (entry plus `id`). Change entries only through `store`.

@@ -149,8 +149,22 @@ const years = () => {
     await p.clock.fastForward('07:00:00'); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await sleep(100); ok('fresh when the app comes back', await T('#last'), 'Last one 7 hr ago');
   });
 
-  await scene('flying west', { at: '2027-03-18T00:40:00-04:00', tz: 'America/Los_Angeles', save: { a1: { d: '2027-03-17', t: '23:55', k: 4 }, a2: { d: '2027-03-18', t: '00:30', k: 5 } } }, async ({ p, T, sleep }) => {
+  await scene('turning the phone while holding plus', { save: one }, async ({ p, T, touch, sleep, mid, up, saved }) => {
+    const [x, y] = await mid('#plus'); await touch('touchStart', x, y); await sleep(450); await p.setViewportSize({ width: 667, height: 375 }); await sleep(200); await up(); await sleep(400); await p.setViewportSize({ width: 375, height: 667 }); await sleep(300);
+    ok('nothing is left switched off', await p.evaluate(() => document.querySelector('main').inert || document.querySelector('.tb').inert), false); await p.click('[data-t=hist]'); await sleep(300); ok('and the tabs still work', await p.isVisible('#t-hist')); ok('nothing was logged', (await saved()).length, 1);
+  });
+  await scene('deleting one after another', { save: Object.fromEntries(Array.from({ length: 36 }, (_, i) => ['e' + i, { d: '2027-03-' + String(1 + (i % 16)).padStart(2, '0'), t: String(6 + (i % 15)).padStart(2, '0') + ':10', k: 1 + (i % 7) }])) }, async ({ p, sleep, saved }) => {
+    await p.click('[data-t=hist]'); await sleep(500); const dead = [];
+    for (let i = 0; i < 9; i++) {
+      const id = await p.evaluate(i => { const a = [...document.querySelectorAll('#hlist .rw')], e = a[(i * 7) % a.length]; e.scrollIntoView({ block: 'center', behavior: 'instant' }); return e.dataset.id; }, i);
+      await sleep(60); await p.click(`#hlist [data-id="${id}"]`); await sleep(600); await p.click('#del'); await sleep(900);
+      for (const x of await p.$$eval('#hlist .rw', a => a.map(e => e.dataset.id))) { await p.evaluate(x => document.querySelector(`#hlist [data-id="${x}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }), x); await sleep(15); if (!(await p.evaluate(x => { const e = document.querySelector(`#hlist [data-id="${x}"]`), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }, x))) dead.push(x); }
+    }
+    ok('every row left still takes a tap', `${dead.length} dead, ${(await saved()).length} left`, '0 dead, 27 left');
+  });
+  await scene('flying west', { at: '2027-03-18T00:40:00-04:00', tz: 'America/Los_Angeles', save: { a1: { d: '2027-03-17', t: '23:55', k: 4 }, a2: { d: '2027-03-18', t: '00:30', k: 5 } } }, async ({ p, T, sleep, saved }) => {
     ok('never a negative ago', await T('#last'), 'Last one Thu, Mar 18, 12:30 AM'); await p.click('[data-t=hist]'); await sleep(400); await p.click('[data-d="2027-03-18"]'); await sleep(300); ok('tomorrow’s entry can be reached', await T('#hlist'), /Soft blobs 12:30 AM/);
+    await p.click('#hlist [data-id=a2]'); await sleep(700); await p.fill('#nt', 'On the plane'); await p.click('#save'); await sleep(800); ok('and edited, though its time is still to come here', (await saved()).find(x => x.n)?.n, 'On the plane');
   });
   await scene('clocks go forward', { at: '2027-03-14T12:00:00-04:00', save: { a1: { d: '2027-03-14', t: '01:30', k: 4 }, a2: { d: '2027-03-14', t: '02:30', k: 4 } } }, async ({ T }) => ok('an hour that does not exist is shown as saved', await T('#tlist'), /^Smooth 2:30 AM Smooth 1:30 AM$/));
   await scene('clocks go back', { at: '2027-11-07T01:31:00-05:00', save: { a1: { d: '2027-11-07', t: '01:30', k: 4 } } }, async ({ T }) => ok('the repeated hour is not an hour out', await T('#last'), 'Last one 1 min ago'));

@@ -241,14 +241,20 @@ function glide(fn) {
   at.forEach((y, el) => {
     if (el.isConnected) off.set(el, y - el.getBoundingClientRect().top);
   });
+  const moving = [];
   off.forEach((d, el) => {
     const up = el.parentElement.closest('[data-g]'),
       x = d - (off.get(up) || 0);
-    if (Math.abs(x) > 1 && at.get(el) < innerHeight + 200)
-      el.animate([{ transform: `translateY(${x}px)` }, { transform: 'none' }], {
-        duration: 380,
-        easing: 'cubic-bezier(.2,.9,.3,1)',
-      });
+    if (Math.abs(x) > 1 && at.get(el) < innerHeight + 200) moving.push([el, x]);
+  });
+  // By transition, not Element.animate: in Chromium, rows moved that way could stop taking taps until the next redraw.
+  const put = (el, t, y) => Object.assign(el.style, { transition: t, transform: y });
+  moving.forEach(([el, x]) => put(el, 'none', `translateY(${x}px)`));
+  if (moving.length) void document.body.offsetWidth;
+  moving.forEach(([el]) => {
+    put(el, 'transform .38s cubic-bezier(.2,.9,.3,1)', '');
+    clearTimeout(el._g);
+    el._g = setTimeout(() => put(el, '', ''), 430);
   });
 }
 /* toast */

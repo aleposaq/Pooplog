@@ -3,7 +3,8 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..'), dist = path.join(root, 'dist'), only = process.argv[2] && new RegExp(process.argv[2]);
-const DEPLOYED = 'f79c429'; // the version that was live before this storage and service worker
+// The versions that were live before this storage and service worker, with the cache each one used
+const DEPLOYED = [['f79c429', 'poop-log-2'], ['a761982', 'poop-log-3']];
 const type = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const read = d => {
@@ -91,7 +92,7 @@ const five = { a1: E(1), a2: E(2, 3, { f: 'easy' }), a3: E(3, 5, { n: 'Coffee' }
     await c.close();
   });
   await test('the first version can read what this one writes', async () => {
-    const old = execFileSync('git', ['show', DEPLOYED + ':index.html'], { cwd: root });
+    const old = execFileSync('git', ['show', DEPLOYED[1][0] + ':index.html'], { cwd: root });
     const [c, p] = await start(); const id = await p.evaluate(() => T.store.set(null, { d: '2026-12-20', t: '09:15', k: 2, n: 'new' }));
     site = { ...now, 'old.html': old }; const q = await page(c, 'old.html'); await q.waitForTimeout(300); await q.click('[data-t=hist]');
     await q.click('[data-t=today]');
@@ -239,7 +240,7 @@ const five = { a1: E(1), a2: E(2, 3, { f: 'easy' }), a3: E(3, 5, { n: 'Coffee' }
   /* look and feel */
   await test('theme colour, resume and feedback', async () => {
     const [c, p] = await start(), tc = () => p.$$eval('meta[name=theme-color]', m => [...new Set(m.map(x => x.content))].join());
-    ok('light', await tc(), '#f6a9bb'); await p.click('[data-t=hist]'); ok('page colour elsewhere', await tc(), '#fcf0f3'); await p.click('[data-t=today]'); await p.click('#gear'); await p.click('[data-h=dark]'); await p.click('#sets [data-x]'); await p.waitForTimeout(400); ok('chosen theme', await tc(), '#4a2231'); await p.reload(); await p.waitForTimeout(200); ok('remembered', await tc(), '#4a2231');
+    ok('light', await tc(), '#f6a9bb'); await p.click('[data-t=hist]'); ok('page colour elsewhere', await tc(), '#fcf0f3'); await p.click('[data-t=today]'); await p.click('#gear'); await p.click('[data-h=dark]'); await p.click('#sets [data-x]'); await p.waitForTimeout(1000); ok('chosen theme', await tc(), '#4a2231'); await p.reload(); await p.waitForTimeout(200); ok('remembered', await tc(), '#4a2231');
     ok('feedback is safe', await p.evaluate(() => { localStorage.setItem('pl-sound', '1'); const t = performance.now(); window.AudioContext = class { constructor() { throw new Error('no'); } }; navigator.vibrate = () => { throw new Error('no'); }; T.feedback.tap(); T.feedback.done(); T.feedback.warn(); return performance.now() - t < 20; })); ok('silent', p.errors, []); await c.close();
     const d = await ctx({ init: `localStorage.setItem('${KEY}',${JSON.stringify(JSON.stringify(five))})` }), q = await d.newPage(); await q.clock.install({ time: new Date('2027-01-28T22:00:00-05:00') }); await q.goto(U + 't.html'); await q.waitForTimeout(300); await q.click('[data-t=hist]');
     const hide = h => q.evaluate(h => { Object.defineProperty(document, 'hidden', { value: h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, h); await hide(true); await q.clock.setSystemTime(new Date('2027-02-02T07:30:00-05:00')); await hide(false); await q.waitForTimeout(100);
@@ -258,24 +259,24 @@ const five = { a1: E(1), a2: E(2, 3, { f: 'easy' }), a3: E(3, 5, { n: 'Coffee' }
     site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); down = true; await p.reload(); await p.waitForTimeout(300); ok('opens', await title(p), /aaa/); ok('font', await p.evaluate(() => document.fonts.load('20px Fredoka').then(f => f.length)), 1);
     await p.goto(U + '?from=home'); ok('with a query', await title(p), /aaa/); await p.goto(U + 'index.html'); ok('by name', await title(p), /aaa/); down = false; await c.close();
   });
-  await test('upgrade from the deployed version', async () => {
-    const old = f => execFileSync('git', ['show', `${DEPLOYED}:${f}`], { cwd: root, maxBuffer: 1e8 }); site = { ...now, 'index.html': old('index.html'), 'sw.js': old('sw.js'), 'manifest.webmanifest': old('manifest.webmanifest') };
-    const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(five)]); await p.reload(); await p.waitForTimeout(400); ok('old cache', await names(p), ['poop-log-2']);
-    site = A; await p.reload(); for (let i = 0; i < 80 && (await names(p)).join() !== 'poop-log-v-aaa00000'; i++) await p.waitForTimeout(100); ok('new page on the next launch', await title(p), /aaa/); ok('new cache only', await names(p), ['poop-log-v-aaa00000']); ok('entries', Object.keys(await log(p)).length, 5); ok('no errors', p.errors, []);
+  for (const [rev, cache] of DEPLOYED) await test('upgrade from ' + rev, async () => {
+    const old = f => execFileSync('git', ['show', `${rev}:${f}`], { cwd: root, maxBuffer: 1e8 }); site = { ...now, 'index.html': old('index.html'), 'sw.js': old('sw.js'), 'manifest.webmanifest': old('manifest.webmanifest') };
+    const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(five)]); await p.reload(); await p.waitForTimeout(400); ok('old cache', await names(p), [cache]);
+    site = A; await p.reload(); for (let i = 0; i < 80 && (await names(p)).join() !== 'poop-log-v-aaa00000'; i++) await p.waitForTimeout(100); ok('new page on the next launch', await title(p), /aaa/); ok('new cache only', await names(p), ['poop-log-v-aaa00000']); ok('entries', Object.keys(await log(p)).length, 5); ok('no errors', p.errors, []); await p.click('#gear'); ok('no update offered when there is none', /update is ready/.test(await T(p, '#sets')), false); await p.click('#sets [data-x]'); await p.waitForTimeout(900);
     down = true; await p.reload(); await p.waitForTimeout(300); ok('offline', await title(p), /aaa/); down = false;
     site = B; await p.reload(); await fetchNew(p); ok('no flash while in use', await title(p), /aaa/); await bg(p, true); await until(p, 'bbb'); ok('and the one after', await title(p), /bbb/); await c.close();
   });
   await test('a new build waits for a quiet moment, then arrives whole', async () => {
     site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); await p.reload(); await p.waitForTimeout(300); await p.click('[data-t=hist]'); await p.click('[data-t=today]'); await p.click('#plus'); await p.click('#qmore'); await p.click('#k4'); await p.fill('#nt', 'half written');
     site = B; await fetchNew(p); ok('still the old page', await title(p), /aaa/); ok('both stored', (await names(p)).sort(), ['poop-log-v-aaa00000', 'poop-log-v-bbb00000']);
-    await bg(p, true); await p.waitForTimeout(500); ok('not while logging', [/aaa/.test(await title(p)), await p.inputValue('#nt')], [true, 'half written']); await bg(p, false); await p.click('#log [data-x]'); await p.waitForTimeout(900);
+    await bg(p, true); await p.waitForTimeout(500); ok('not while logging', [/aaa/.test(await title(p)), await p.inputValue('#nt')], [true, 'half written']); await bg(p, false); await p.click('#log [data-x]'); await p.waitForTimeout(900); await bg(p, true); await p.waitForTimeout(400); ok('not while it can still be reopened', await title(p), /aaa/); await bg(p, false); await p.waitForTimeout(6800);
     await p.click('#gear'); ok('offered in Settings', await T(p, '#sets'), /An update is ready Restart/); await p.click('#sets [data-x]'); await p.waitForTimeout(900);
     await bg(p, true); await until(p, 'bbb'); ok('in place while away', await title(p), /bbb/); ok('old build cleared', await names(p), ['poop-log-v-bbb00000']);
     const mix = await p.evaluate(async () => { const t = await (await fetch('icon-192.png')).arrayBuffer(); return new TextDecoder().decode(t.slice(-3)); }); ok('assets match', mix, 'bbb'); await c.close();
   });
   await test('Restart in Settings, with a second window open', async () => {
     site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); const q = await page(c, ''); await q.click('#plus'); await q.click('#qmore'); await q.fill('#nt', 'other window'); await p.click('[data-t=today]');
-    site = B; await fetchNew(p); await p.click('#gear'); await p.click('[data-do=update]'); await until(p, 'bbb'); ok('restarted', await title(p), /bbb/); ok('the other one is left alone', await q.inputValue('#nt'), 'other window'); await q.click('#log [data-x]'); await q.waitForTimeout(900); await bg(q, true); await until(q, 'bbb'); ok('until it is free', await title(q), /bbb/); await c.close();
+    site = B; await fetchNew(p); await p.click('#gear'); await p.click('[data-do=update]'); await until(p, 'bbb'); ok('restarted', await title(p), /bbb/); ok('the other one is left alone', await q.inputValue('#nt'), 'other window'); await q.click('#log [data-x]'); await q.waitForTimeout(7600); await bg(q, true); await until(q, 'bbb'); ok('until it is free', await title(q), /bbb/); await c.close();
   });
   await test('a half published build is not used', async () => {
     site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); site = { ...A, 'sw.js': B['sw.js'] }; await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())).catch(() => {}); await p.waitForTimeout(600); ok('refused', await names(p), ['poop-log-v-aaa00000']); await p.reload(); await p.waitForTimeout(300); ok('old one whole', await title(p), /aaa/);

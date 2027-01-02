@@ -193,7 +193,8 @@ const store = {
         if (!copy) c = null;
         this.join(c, copy);
         const s = localStorage.getItem(KEY);
-        if (s === null || !unjson(s)) return;
+        const log = s && unjson(s);
+        if (!log) return;
         const meta = this.meta();
         if (!c || c.r !== meta.r || c.h !== meta.h) {
           const gone = { ...Object.fromEntries((c?.gone || []).map(i => [i, 1])), ...meta.x };
@@ -204,7 +205,7 @@ const store = {
               text: s,
               at: Date.now(),
               gone: Object.keys(gone)
-                .filter(i => gone[i])
+                .filter(i => gone[i] && !hasKey(log, i))
                 .slice(-2000),
             },
             'now',
@@ -239,8 +240,11 @@ const store = {
       const ahead = lost ? c.r > lost.r : !older,
         m = !lost && older ? { ...p } : ahead ? { ...p, ...copy } : { ...copy, ...p };
       for (const [i, o] of ahead ? this.ops : lost ? [] : mine) o.v === undefined ? delete m[i] : (m[i] = o.v);
-      const gone = { ...Object.fromEntries((c?.gone || []).map(i => [i, 1])), ...meta.x };
-      for (const i in gone) if (gone[i] && this.ops.get(i)?.v === undefined) delete m[i];
+      // Deletions: a spare that is ahead knows best, and never lists as gone what it still has. Otherwise the log's own list wins.
+      const was = Object.fromEntries((c?.gone || []).map(i => [i, 1])),
+        gone = ahead ? was : { ...was, ...meta.x };
+      for (const i in gone) if (gone[i] && !(ahead && hasKey(copy, i)) && this.ops.get(i)?.v === undefined) delete m[i];
+      for (const i in { ...was, ...meta.x }) meta.x[i] = hasKey(m, i) ? 0 : 1;
       meta.r = Math.max(meta.r, c ? c.r : 0) + 1;
       if (lost) meta.past = [];
       delete meta.lost;
@@ -334,8 +338,9 @@ const store = {
     return b;
   },
   empty() {
-    const now = this.read(),
-      was = localStorage.getItem(BIN),
+    const now = this.read();
+    if (!Object.keys(now).length) return () => {};
+    const was = localStorage.getItem(BIN),
       b = this.bin(),
       all = { ...(b ? unjson(b.text) : {}), ...now }; // what was deleted before stays recoverable too
     localStorage.setItem(

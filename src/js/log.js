@@ -73,25 +73,23 @@ async function erase(id, said) {
     toast('That entry couldn’t be deleted. Try again.');
     return false;
   }
-  toast(
-    said || 'Entry deleted.',
-    said
-      ? null
-      : async () => {
-          try {
-            fresh = id;
-            await moved(() => store.set(id, tidy(r)));
-            feedback.tap();
-            toast('Entry restored.');
-          } catch {
-            oops();
-          } finally {
-            fresh = '';
-          }
-        },
-    'Undo',
-    said ? undefined : 1e4,
-  );
+  if (said) toast(said);
+  else {
+    const back = async () => {
+      try {
+        fresh = id;
+        await moved(() => store.set(id, tidy(r)));
+        feedback.tap();
+        toast('Entry restored.');
+      } catch {
+        feedback.warn();
+        toast(unsaved(), back, 'Undo', 1e4); // still the only way back, so keep offering it
+      } finally {
+        fresh = '';
+      }
+    };
+    toast('Entry deleted.', back, 'Undo', 1e4);
+  }
   return true;
 }
 // Redraws once after `fn`, with everything gliding to its new place.
@@ -226,7 +224,7 @@ addEventListener('resize', () => closeQuick());
     if (b) choose(b);
     else {
       aim(null);
-      readyQuick();
+      if (quick.classList.contains('on')) readyQuick(); // turning the phone closes it under the finger
     }
   };
   plus.onpointerup = e => done(e);
@@ -353,7 +351,9 @@ $('form').onsubmit = async e => {
   if (!S.kind) return bad('Pick a consistency first.', $('kinds'));
   const [d, t] = moment();
   if (!d || !t) return bad(d ? 'Add a time. A rough one is fine.' : 'Add a date and a time.', $('pick'));
-  if (D(d, t) > new Date()) return bad('That time hasn’t happened yet.', $('pick'));
+  const was = S.edit && rows.find(x => x.id === S.edit); // made ahead of this clock, before a flight west
+  if (D(d, t) > new Date() && !(was && was.d === d && was.t === t))
+    return bad('That time hasn’t happened yet.', $('pick'));
   if (d < '2000') return bad('That’s before 2000. Check the year.', $('pick'));
   $('save').disabled = true;
   if (!(await commit({ d, t, k: S.kind, f: S.feel, n: $('nt').value }, S.edit, () => shut($('log'))))) bad(unsaved());

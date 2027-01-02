@@ -245,7 +245,9 @@ const setActs = {
       });
     });
   },
-  async empty() {
+  async empty(b) {
+    if (b.disabled) return;
+    b.disabled = true;
     const n = rows.length + store.odd,
       undo = store.empty();
     await shut($('sets'));

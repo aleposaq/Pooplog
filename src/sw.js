@@ -25,8 +25,8 @@ self.addEventListener('install', e =>
       const all = await Promise.all(Object.entries(FILES).map(async ([p, want]) => [p, await get(p, want)]));
       const c = await caches.open(CACHE);
       await Promise.all(all.map(([p, r]) => c.put(p, r)));
-      // The first version of the app cannot ask for the switch, so take over from it straight away
-      if (await caches.has('poop-log-2')) await self.skipWaiting();
+      // The first versions of the app cannot ask for the switch, so take over from them straight away
+      if ((await caches.has('poop-log-2')) || (await caches.has('poop-log-3'))) await self.skipWaiting();
     })(),
   ),
 );
