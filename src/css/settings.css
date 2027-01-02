@@ -1,30 +1,150 @@
 .set {
   background: var(--well);
   border-radius: 18px;
-  padding: 2px 14px;
+  padding: 0 14px;
 }
-.set button {
-  width: 100%;
-  text-align: left;
-  font-size: 17px;
-  font-weight: 500;
-  min-height: 52px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-radius: 0;
+.set.apart {
+  margin-top: 18px;
 }
 .set > * + * {
   border-top: 1px solid light-dark(#edccd6, #57303e);
 }
-.sw::after {
-  content: '';
-  width: 50px;
-  height: 30px;
-  border-radius: 30px;
-  background: radial-gradient(circle at 15px 15px, #fff 12px, transparent 13px) light-dark(#a88791, #7a5260);
-  transition: 0.2s;
+.opt {
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 0;
+  font: 500 17px/1.25 var(--f);
+  color: var(--ink);
+  text-align: left;
 }
-.sw[aria-checked='true']::after {
-  background: radial-gradient(circle at 35px 15px, #fff 12px, transparent 13px) light-dark(#08696f, #1f8f8f);
+.opt small {
+  display: block;
+  font: 14px/1.3 -apple-system, system-ui, sans-serif;
+  color: var(--soft);
+}
+.opt em {
+  font: 15px/1.25 -apple-system, system-ui, sans-serif;
+  color: var(--soft);
+  margin-left: auto;
+  text-align: right;
+}
+.opt em small {
+  display: inline;
+  font-size: 13px;
+}
+button.opt::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid var(--soft);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  flex: none;
+  margin-right: 4px;
+}
+button.opt:active:not(:disabled) {
+  transform: none;
+  opacity: 0.55;
+}
+label.opt {
+  cursor: pointer;
+}
+.red {
+  color: var(--red);
+}
+#sets .seg {
+  margin: 0;
+}
+#sets .note {
+  margin: 8px 4px 0;
+}
+/* Safari draws the real iOS switch, which also ticks under the finger. Elsewhere the same control is drawn here. */
+#sets input[type='checkbox'] {
+  all: revert;
+  flex: none;
+  margin: 0;
+  accent-color: light-dark(#08696f, #1f8f8f);
+}
+#sets.plain input[type='checkbox'] {
+  appearance: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 32px;
+  background: light-dark(#a88791, #7a5260);
+  transition: background-color 0.2s;
+}
+#sets.plain input[type='checkbox']::before {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 3px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+#sets.plain input[type='checkbox']:checked {
+  background: light-dark(#08696f, #1f8f8f);
+}
+#sets.plain input[type='checkbox']:checked::before {
+  transform: translateX(20px);
+}
+#sets input[type='checkbox']:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+#setb.turn {
+  animation: fromr 0.25s both;
+}
+#setb[data-view='main'].turn {
+  animation-name: froml;
+}
+.say {
+  margin: 10px 0 18px;
+}
+.say p {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 4px 0 16px;
+}
+.two div {
+  background: var(--well);
+  border-radius: 18px;
+  padding: 12px 14px;
+  color: var(--soft);
+}
+.two .num {
+  display: block;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--ink);
+}
+#setb[data-view='wipe'] > .opt {
+  background: var(--well);
+  border-radius: 18px;
+  padding-inline: 14px;
+  margin-top: 10px;
+}
+.alt {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--teal);
+}
+.alt.red {
+  color: var(--red);
 }

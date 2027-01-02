@@ -1,19 +1,93 @@
+const VERSION = '%VERSION%',
+  BUILD = '%BUILD%';
 function render() {
   if (!hold) ({ today: drawToday, hist: drawHist, ins: drawIns, wrap: drawWrap })[cur]();
+  tint();
 }
-async function start(s) {
+/* New versions download in the background and are put in place while the app is out of sight, or in the first moment of the next
+   launch. Nobody is interrupted: with a sheet open or an entry being saved, it waits. Settings offers it in the meantime. */
+const update = {
+  ready: false, // a new build is downloaded and waiting
+  behind: false, // the new build is in charge, and this page is the old one
+  at: Date.now(),
+  free: () => !hold && !busy && !document.querySelector('dialog[open]'),
+  early: () => performance.now() < 1500 && !(navigator.userActivation?.hasBeenActive ?? true),
+  found(w) {
+    if (!navigator.serviceWorker.controller) return; // the very first install is not an update
+    this.next = w;
+    this.ready = true;
+    this.maybe();
+  },
+  maybe() {
+    if ((this.ready || this.behind) && this.free() && (document.hidden || this.early())) this.now();
+  },
+  now(asked) {
+    this.asked = asked;
+    if (this.behind) this.reload();
+    else this.next.postMessage('go'); // answered by a message from the new build
+  },
+  reload() {
+    // Once per build: if a reload does not bring the new one, leave it for the next launch
+    try {
+      if (sessionStorage.getItem('pl-from') === BUILD) return;
+      sessionStorage.setItem('pl-from', BUILD);
+    } catch {}
+    location.reload();
+  },
+  async watch() {
+    const sw = navigator.serviceWorker;
+    sw.addEventListener('message', e => {
+      if (!e.data || !e.data.build || e.data.build === BUILD) return;
+      this.ready = this.behind = true;
+      this.asked ? this.reload() : this.maybe();
+    });
+    const reg = (this.reg = await sw.register('sw.js', { updateViaCache: 'none' }));
+    const follow = w => w && w.addEventListener('statechange', () => w.state === 'installed' && this.found(w));
+    follow(reg.installing);
+    reg.addEventListener('updatefound', () => follow(reg.installing));
+    if (reg.waiting) this.found(reg.waiting);
+  },
+  check() {
+    if (!this.reg || Date.now() - this.at < 9e5) return;
+    this.at = Date.now();
+    this.reg.update().catch(() => {});
+  },
+};
+async function start() {
   theme();
-  if (s && s.cur) cur = s.cur;
   go(cur);
-  let td = day(new Date());
-  setInterval(() => {
-    if (document.hidden) return;
-    if (cur === 'today' || td !== day(new Date())) render();
-    td = day(new Date());
-  }, 6e4);
+  let td = day(new Date()),
+    left = Date.now();
+  // Coming back, perhaps days later
+  const back = () => {
+    store.look();
+    const now = day(new Date()),
+      fresh = now !== td;
+    td = now;
+    if (fresh && !document.querySelector('dialog[open]')) {
+      // Yesterday's place is not where you left off: open on Today, with History on this month
+      const n = new Date();
+      view = new Date(n.getFullYear(), n.getMonth(), 1);
+      sel = '';
+      go('today');
+    } else render();
+    if (ready) store.settle();
+    update.check();
+    left = Date.now();
+  };
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && cur === 'today') render();
+    if (document.hidden) {
+      left = Date.now();
+      update.maybe();
+    } else back();
   });
+  addEventListener('pageshow', e => e.persisted && back());
+  // Keeps "12 min ago" honest, and notices midnight. Timers stop in the background, so a long gap counts as coming back.
+  setInterval(() => {
+    if (document.hidden || document.querySelector('dialog[open]')) return;
+    if (td !== day(new Date()) || Date.now() - left > 36e5) back();
+    else if (cur === 'today') render();
+  }, 6e4);
   await store.open(
     q => {
       rows = q.filter(good);
@@ -27,7 +101,8 @@ async function start(s) {
       render();
     },
   );
+  firstRun();
+  if (rows.length || HOME.app) navigator.storage?.persist?.().catch(() => {});
 }
-start({});
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+start();
+if ('serviceWorker' in navigator) update.watch().catch(() => {});
