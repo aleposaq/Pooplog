@@ -55,7 +55,7 @@ if (require.main === module) (async () => {
   let [d] = await Promise.all([p.waitForEvent('download'), p.click('#s1')]); const bk = path.join(out, 'backup.json'); await d.saveAs(bk);
   ok('backup has every entry', Object.values(JSON.parse(fs.readFileSync(bk)).entries ?? JSON.parse(fs.readFileSync(bk))).filter(x => x && x.d).length, await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('poop-log-v1'))).length));
   await p.evaluate(() => localStorage.setItem('poop-log-v1', '{}'));
-  await p.setInputFiles('#file', bk); await p.waitForTimeout(900); ok('restored', await T('#tw'), /restored/);
+  await p.setInputFiles('#file', bk); await p.click('#rgo'); await p.waitForTimeout(900); ok('restored', await T('#tw'), /restored/);
   await p.emulateMedia({ colorScheme: 'dark' });
   for (const t of ['today', 'hist', 'ins', 'wrap']) { await go(t); await shot(t + '-dark', 1); }
   for (const w of [320, 375, 430, 768]) { await p.setViewportSize({ width: w, height: 700 }); for (const t of ['today', 'hist', 'ins', 'wrap']) { await go(t); ok(`no sideways scroll ${w} ${t}`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); } }

@@ -1,0 +1,2 @@
+# The service worker checks files byte for byte, so line endings must not change between machines
+* text=auto eol=lf
