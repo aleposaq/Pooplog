@@ -162,7 +162,7 @@ const five = { a1: E(1), a2: E(2, 3, { f: 'easy' }), a3: E(3, 5, { n: 'Coffee' }
     for (const how of ['full', 'mute', 'half']) {
       const [c, p] = await start(five, { init: stub }); const r = await p.evaluate(async h => { window.fail = h; const e = await T.store.set(null, { d: '2026-12-22', t: '10:00', k: 4 }).then(() => 'saved', () => 'rejected'); window.fail = ''; return e; }, how);
       ok(how, r, 'rejected'); ok(how + ' unchanged', await log(p), five);
-      await p.click('#plus'); await p.click('#k4'); await p.evaluate(h => (window.fail = h), how); await p.click('#save'); await p.waitForTimeout(300); ok(how + ' said so', await T(p, '#err'), /didn’t save/);
+      await p.click('#plus'); await p.click('#qmore'); await p.click('#k4'); await p.evaluate(h => (window.fail = h), how); await p.click('#save'); await p.waitForTimeout(300); ok(how + ' said so', await T(p, '#err'), /didn’t save/);
       await p.evaluate(() => (window.fail = '')); await p.click('#save'); await p.waitForTimeout(500); ok(how + ' then works', (await ids(p)).length, 6); await c.close();
     }
     const [c, p] = await start(); ok('not an entry', await p.evaluate(() => T.store.set(null, { d: 'x' }).then(() => 'saved', () => 'rejected')), 'rejected'); await c.close();
@@ -260,16 +260,16 @@ const five = { a1: E(1), a2: E(2, 3, { f: 'easy' }), a3: E(3, 5, { n: 'Coffee' }
     site = B; await p.reload(); await fetchNew(p); ok('no flash while in use', await title(p), /aaa/); await bg(p, true); await until(p, 'bbb'); ok('and the one after', await title(p), /bbb/); await c.close();
   });
   await test('a new build waits for a quiet moment, then arrives whole', async () => {
-    site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); await p.reload(); await p.waitForTimeout(300); await p.click('[data-t=hist]'); await p.click('[data-t=today]'); await p.click('#plus'); await p.click('#k4'); await p.fill('#nt', 'half written');
+    site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); await p.reload(); await p.waitForTimeout(300); await p.click('[data-t=hist]'); await p.click('[data-t=today]'); await p.click('#plus'); await p.click('#qmore'); await p.click('#k4'); await p.fill('#nt', 'half written');
     site = B; await fetchNew(p); ok('still the old page', await title(p), /aaa/); ok('both stored', (await names(p)).sort(), ['poop-log-v-aaa00000', 'poop-log-v-bbb00000']);
-    await bg(p, true); await p.waitForTimeout(500); ok('not while logging', [/aaa/.test(await title(p)), await p.inputValue('#nt')], [true, 'half written']); await bg(p, false); await p.click('#log [data-x]'); await p.waitForTimeout(300);
-    await p.click('#gear'); ok('offered in Settings', await T(p, '#sets'), /An update is ready Restart/); await p.click('#sets [data-x]'); await p.waitForTimeout(300);
+    await bg(p, true); await p.waitForTimeout(500); ok('not while logging', [/aaa/.test(await title(p)), await p.inputValue('#nt')], [true, 'half written']); await bg(p, false); await p.click('#log [data-x]'); await p.waitForTimeout(900);
+    await p.click('#gear'); ok('offered in Settings', await T(p, '#sets'), /An update is ready Restart/); await p.click('#sets [data-x]'); await p.waitForTimeout(900);
     await bg(p, true); await until(p, 'bbb'); ok('in place while away', await title(p), /bbb/); ok('old build cleared', await names(p), ['poop-log-v-bbb00000']);
     const mix = await p.evaluate(async () => { const t = await (await fetch('icon-192.png')).arrayBuffer(); return new TextDecoder().decode(t.slice(-3)); }); ok('assets match', mix, 'bbb'); await c.close();
   });
   await test('Restart in Settings, with a second window open', async () => {
-    site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); const q = await page(c, ''); await q.click('#plus'); await q.fill('#nt', 'other window'); await p.click('[data-t=today]');
-    site = B; await fetchNew(p); await p.click('#gear'); await p.click('[data-do=update]'); await until(p, 'bbb'); ok('restarted', await title(p), /bbb/); ok('the other one is left alone', await q.inputValue('#nt'), 'other window'); await q.click('#log [data-x]'); await q.waitForTimeout(300); await bg(q, true); await until(q, 'bbb'); ok('until it is free', await title(q), /bbb/); await c.close();
+    site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); const q = await page(c, ''); await q.click('#plus'); await q.click('#qmore'); await q.fill('#nt', 'other window'); await p.click('[data-t=today]');
+    site = B; await fetchNew(p); await p.click('#gear'); await p.click('[data-do=update]'); await until(p, 'bbb'); ok('restarted', await title(p), /bbb/); ok('the other one is left alone', await q.inputValue('#nt'), 'other window'); await q.click('#log [data-x]'); await q.waitForTimeout(900); await bg(q, true); await until(q, 'bbb'); ok('until it is free', await title(q), /bbb/); await c.close();
   });
   await test('a half published build is not used', async () => {
     site = A; const c = await ctx({ sw: true }), p = await page(c, ''); await active(p); await p.waitForTimeout(300); site = { ...A, 'sw.js': B['sw.js'] }; await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())).catch(() => {}); await p.waitForTimeout(600); ok('refused', await names(p), ['poop-log-v-aaa00000']); await p.reload(); await p.waitForTimeout(300); ok('old one whole', await title(p), /aaa/);

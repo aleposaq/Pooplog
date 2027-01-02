@@ -10,7 +10,7 @@ const update = {
   ready: false, // a new build is downloaded and waiting
   behind: false, // the new build is in charge, and this page is the old one
   at: Date.now(),
-  free: () => !hold && !busy && !document.querySelector('dialog[open]'),
+  free: () => !hold && !busy && !document.querySelector('dialog[open]:not(.bye)'),
   early: () => performance.now() < 1500 && !(navigator.userActivation?.hasBeenActive ?? true),
   found(w) {
     if (!navigator.serviceWorker.controller) return; // the very first install is not an update
@@ -82,11 +82,13 @@ async function start() {
     } else back();
   });
   addEventListener('pageshow', e => e.persisted && back());
-  // Keeps "12 min ago" honest, and notices midnight. Timers stop in the background, so a long gap counts as coming back.
+  // tick() in today.js keeps the clock honest while the app is open. Timers stop in the background, so a long gap between two of
+  // these counts as coming back, in case the phone never said so.
   setInterval(() => {
-    if (document.hidden || document.querySelector('dialog[open]')) return;
-    if (td !== day(new Date()) || Date.now() - left > 36e5) back();
-    else if (cur === 'today') render();
+    if (document.hidden) return;
+    if (Date.now() - left > 36e5 && !document.querySelector('dialog[open]')) return back();
+    left = Date.now();
+    td = day(new Date());
   }, 6e4);
   await store.open(
     q => {

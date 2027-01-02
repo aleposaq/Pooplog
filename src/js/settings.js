@@ -11,9 +11,10 @@ function theme() {
 }
 // The bar behind the clock takes the colour of whatever it touches: the pink tile on Today, the page elsewhere, darker behind a sheet.
 function tint() {
-  const big = ['wrap', 'hi'].map($).find(d => d && d.open),
+  if ($('wrap').open) return; // Wrapped paints it to match each card
+  const big = $('hi')?.open,
     tile = document.querySelector('.hero'),
-    el = big && big.id === 'wrap' ? big : (big || cur === 'today') && tile ? tile : document.body;
+    el = (big || cur === 'today') && tile ? tile : document.body;
   let c = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
   if (c.length < 3) return;
   if (!big && document.querySelector('.sheet[open]:not(.bye)')) c = c.map((v, i) => (v + [26, 11, 17][i]) / 2);
@@ -117,7 +118,7 @@ $('file').onchange = async () => {
   }
   $('file').value = '';
   drawSets('restore', v);
-  if (!$('sets').open) openSheet($('sets'));
+  if (!$('sets').open || sheetOf($('sets')).to) openSheet($('sets')); // also catches one that is on its way out
   $('st').focus();
 };
 

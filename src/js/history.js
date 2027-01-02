@@ -14,7 +14,7 @@ const pg = { years: false, at: null, to: 0, stop: null, els: new Map() },
   firstPage = () => (pg.years ? 2000 : 24000),
   monthName = i => intl({ month: 'long', year: 'numeric' }).format(monthAt(i)),
   pageName = i => (pg.years ? String(i) : monthName(i)),
-  tint = n => Math.min(n, 3);
+  shade = n => Math.min(n, 3);
 function pageHTML(i) {
   const td = day(new Date());
   if (pg.years) {
@@ -34,7 +34,7 @@ function pageHTML(i) {
   for (let x = 1, z = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate(); x <= z; x++) {
     const d = `${pre}-${p2(x)}`,
       q = onDay(d).length;
-    h += `<button class="day l${tint(q)}${d === td ? ' now' : ''}" data-d="${d}" ${d > td && !q ? 'disabled' : ''} aria-label="${nice(d)}: ${q} logged"><b>${x}</b><span>${q > 4 ? q : '<u></u>'.repeat(q)}</span></button>`;
+    h += `<button class="day l${shade(q)}${d === td ? ' now' : ''}" data-d="${d}" ${d > td && !q ? 'disabled' : ''} aria-label="${nice(d)}: ${q} logged"><b>${x}</b><span>${q > 4 ? q : '<u></u>'.repeat(q)}</span></button>`;
   }
   return h;
 }
